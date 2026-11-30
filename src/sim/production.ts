@@ -19,6 +19,7 @@ interface Job {
   dueSince: number;
   paused: boolean;
   blocked: boolean;
+  batches: number;
 }
 
 type Amounts = Record<Resource, number>;
@@ -37,8 +38,18 @@ export class Production {
   add(id: number, recipe: Recipe): void {
     this.jobs.set(id, {
       id, recipe, inputResources: RESOURCES.filter((resource) => recipe.inputs[resource] !== undefined),
-      elapsed: 0, dueSince: 0, paused: false, blocked: false,
+      elapsed: 0, dueSince: 0, paused: false, blocked: false, batches: 0,
     });
+  }
+
+  replaceRecipe(id: number, recipe: Recipe): void {
+    const previous = this.jobs.get(id);
+    this.add(id, recipe);
+    const current = this.jobs.get(id)!;
+    if (previous) {
+      current.paused = previous.paused;
+      current.batches = previous.batches;
+    }
   }
 
   remove(id: number): void {
@@ -52,12 +63,12 @@ export class Production {
     return true;
   }
 
-  status(id: number, active: boolean): { status: ProductionStatus; paused: boolean } | undefined {
+  status(id: number, active: boolean): { status: ProductionStatus; paused: boolean; batches: number } | undefined {
     const job = this.jobs.get(id);
     if (!job) return;
-    if (job.paused) return { status: 'paused', paused: true };
-    if (!active) return { status: 'inactive', paused: false };
-    return { status: job.blocked ? 'shortage' : 'running', paused: false };
+    if (job.paused) return { status: 'paused', paused: true, batches: job.batches };
+    if (!active) return { status: 'inactive', paused: false, batches: job.batches };
+    return { status: job.blocked ? 'shortage' : 'running', paused: false, batches: job.batches };
   }
 
   step(tick: number, isActive: (id: number) => boolean): boolean {
@@ -101,6 +112,7 @@ export class Production {
         job.blocked = true;
         continue;
       }
+      job.batches++;
       job.elapsed = 0;
       job.dueSince = 0;
       job.blocked = false;

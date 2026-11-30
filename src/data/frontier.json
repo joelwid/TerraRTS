@@ -22,6 +22,9 @@
   "deposits": [
     { "id": "start-iron", "resource": "iron", "x": 42, "y": 47, "width": 2, "height": 2 },
     { "id": "start-water", "resource": "water", "x": 50, "y": 49, "width": 2, "height": 2 },
+    { "id": "inner-basin-iron", "resource": "iron", "x": 41, "y": 50, "width": 2, "height": 2 },
+    { "id": "south-basin-water", "resource": "water", "x": 45, "y": 54, "width": 2, "height": 2 },
+    { "id": "inner-ridge-silicon", "resource": "silicon", "x": 52, "y": 39, "width": 2, "height": 2 },
     { "id": "west-iron", "resource": "iron", "x": 30, "y": 45, "width": 2, "height": 2 },
     { "id": "west-water", "resource": "water", "x": 27, "y": 52, "width": 2, "height": 2 },
     { "id": "north-silicon", "resource": "silicon", "x": 46, "y": 28, "width": 2, "height": 2 },

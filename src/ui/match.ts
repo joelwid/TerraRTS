@@ -129,10 +129,14 @@ export class MatchHud {
   }
 
   showResults(): void {
-    const { tick, buildingsCompleted, claimedTiles, stock, produced } = this.match.world.statistics();
+    const { tick, buildingsCompleted, claimedTiles, upgradesCompleted, population, peakPopulation, hubs, buildings, stock, produced } = this.match.world.statistics();
     const summary = document.querySelector('#results-match')!;
     summary.replaceChildren();
-    for (const [label, value] of [['Match time', time(tick)], ['Buildings completed', buildingsCompleted], ['Claimed tiles', claimedTiles]]) {
+    for (const [label, value] of [
+      ['Match time', time(tick)], ['Buildings completed', buildingsCompleted], ['Upgrades completed', upgradesCompleted],
+      ['Population', population], ['Peak population', peakPopulation],
+      ['Standing buildings', buildings], ['Connected Hubs', hubs], ['Claimed tiles', claimedTiles],
+    ]) {
       const term = document.createElement('dt');
       term.textContent = String(label);
       const detail = document.createElement('dd');

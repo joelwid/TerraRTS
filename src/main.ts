@@ -59,7 +59,7 @@ class FrontierScene extends Phaser.Scene {
       this.plan = this.plan === type ? undefined : type;
       this.hud.showFeedback();
       this.refreshHover();
-    }, () => this.removeSelected(), () => this.toggleProduction(), () => this.world);
+    }, () => this.removeSelected(), () => this.toggleProduction(), () => this.manageUpgrade(), () => this.world);
     this.matchHud = new MatchHud(this.match, () => this.restart(), (action) => this.rocketAction(action));
     this.refreshWorld();
 
@@ -175,6 +175,16 @@ class FrontierScene extends Phaser.Scene {
     this.refreshEconomy();
   }
 
+  private manageUpgrade() {
+    const building = this.selectedBuilding();
+    if (!building) return;
+    const preview = this.world.upgradePreview(building.id);
+    const result = building.upgrade
+      ? this.world.execute({ type: 'cancelUpgrade', id: building.id })
+      : preview && this.world.execute({ type: 'upgrade', id: building.id, level: preview.level });
+    if (result?.ok) this.refreshWorld();
+  }
+
   private refreshWorld() {
     drawColony(this.territory, this.objects, map, this.world);
     this.refreshEconomy();
@@ -184,6 +194,7 @@ class FrontierScene extends Phaser.Scene {
     this.matchHud.showTick();
     this.hud.showProduction(this.world);
     this.hud.showStock(this.world.stock());
+    this.hud.showPopulation(this.world);
     this.refreshSelection();
     this.refreshHover();
   }

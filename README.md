@@ -26,3 +26,5 @@ See the [foundation notes](docs/FOUNDATION.md) for map authoring and coordinates
 The rocket tracker shows the Spaceport and both rocket stages from the opening tick. Use Space to pause, the speed buttons to switch between 1× and 2×, and Menu to continue or restart. A successful launch ends the match and shows the results.
 
 See the [peaceful playthrough](docs/PLAYTHROUGH.md) for the route and balance comparison. See [Basic economy](docs/ECONOMY.md#milestone-3-basic-economy) for a verified opening on Frontier Basin.
+
+Build Residences to unlock upgrades. Select a completed building to review the next level, its cost, and its effect. The [vertical growth notes](docs/VERTICAL.md) compare four tested routes.

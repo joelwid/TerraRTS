@@ -208,5 +208,18 @@
       "tools": 25,
       "chips": 10
     }
+  },
+  "residence": {
+    "name": "Residence",
+    "width": 2,
+    "height": 2,
+    "seconds": 15,
+    "demolitionRefund": 0.75,
+    "cost": {
+      "wood": 20,
+      "tools": 10,
+      "rations": 20,
+      "water": 20
+    }
   }
 }

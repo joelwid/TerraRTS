@@ -26,6 +26,7 @@ const BUILDING_STYLES: Record<BuildingType, Pick<Landmark, 'height' | 'colors'>>
   blacksmith: { height: 37, colors: [0xbf805b, 0x6d4638, 0x9b6249] },
   factory: { height: 45, colors: [0xa49abd, 0x5e526b, 0x78688c] },
   armory: { height: 39, colors: [0xa8a7a1, 0x535351, 0x797872] },
+  residence: { height: 30, colors: [0xc5a27c, 0x75584b, 0x996f58] },
   spaceport: { height: 34, colors: [0xcbbfae, 0x655b55, 0x938276] },
 };
 const CRACK_COLORS = { iron: 0xd4d4d4, water: 0x377cf4, silicon: 0xa3e7f4 };
@@ -92,7 +93,7 @@ export function drawColony(
     landmarks.push({
       id: `building-${building.id}`,
       footprint: building.footprint,
-      height: building.complete ? style.height : 8,
+      height: building.complete ? style.height + (building.level - 1) * 14 : 8,
       colors: building.active ? style.colors : mutedColors,
     });
   }
