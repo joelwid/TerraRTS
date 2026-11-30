@@ -43,7 +43,6 @@
     "seconds": 15,
     "demolitionRefund": 0.75,
     "cost": {
-      "wood": 10,
       "tools": 5
     },
     "fertile": true,

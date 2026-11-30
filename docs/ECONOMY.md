@@ -11,7 +11,7 @@ Eight shared unlimited stocks: wood, iron, water, silicon, rations, tools, chips
 | Hub | 3x3 |60|30|30|0|30|
 | Terraformer |1x1|10|0|5|0|10|
 | Geo Scanner |1x1|5|0|2|0|5|
-| Forestry |4x4|10|0|5|0|15|
+| Forestry |4x4|0|0|5|0|15|
 | Farm |4x4|10|0|5|0|15|
 | Iron Mine |2x2|15|0|5|0|20|
 | Water Tower |2x2|10|0|5|0|15|
@@ -41,14 +41,14 @@ The inventory shows current holdings. Production overview shows gross output cap
 
 ### Verified opening on Frontier Basin
 
-The base economy requires 50 wood, 10 iron and 20 tools from the starting stock.
+The base economy requires 40 wood, 10 iron and 20 tools from the starting stock.
 
 1. Place a Terraformer at (45, 46) and an Iron Mine at (42, 47).
 2. After the Terraformer finishes, place Forestry at (42, 42). Place a Blacksmith at (49, 44).
 3. Add a Water Tower at (50, 49). Place a Terraformer at (49, 51), then a Farm at (45, 50).
 4. As materials accumulate, place and complete northward Hubs at (46, 41), (46, 35), and (48, 29). Add a second Iron Mine at (51, 31), a Silicon Mine at (46, 28), a Factory at (49, 52), and an Armory at (52, 47).
 
-With this layout, the two Iron Mines supply 20 iron per minute, matching the combined refiner demand. Every other stock grows at steady state. The tests cover a Hub-first opening that waits for wood, and a zero-wood detour that funds Forestry with the expansion Hub’s demolition refund. The HUD shows the remaining starter costs. For expansion, manually pause processors when their inputs are needed for construction. Retaining a way to rebuild essential producers still matters if stocks are deliberately spent on nonrefundable buildings.
+With this layout, the two Iron Mines supply 20 iron per minute, matching the combined refiner demand. Every other stock grows at steady state. The tests cover a Hub-first opening that waits for wood, and a zero-wood opening that builds Forestry directly for five tools and resumes Blacksmith production. Forestry still needs fully fertile land. Preparing it with a Terraformer costs 10 wood and 5 tools, so a zero-wood recovery still needs a previously prepared site and five available tools. The HUD shows the remaining starter costs. For expansion, manually pause processors when their inputs are needed for construction. Retaining a way to rebuild essential producers still matters if stocks are deliberately spent on nonrefundable buildings.
 
 ### Verification
 

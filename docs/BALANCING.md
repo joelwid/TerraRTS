@@ -49,6 +49,25 @@ The 18-unit stress case used three simultaneous recruitment queues, eight concur
 
 The p99 spikes still matter when several units replan in the same tick. The benchmark reports search counts and tick time separately because commands can also run path searches.
 
+## F-002 Forestry construction cost
+
+With Forestry priced at five tools, the existing build orders produced these timings. The milestone tables above record the v0.1 runs.
+
+| Scenario | v0.1 | F-002 |
+|---|---:|---:|
+| A Economic rush | 17:57 | 17:38 |
+| B Mixed development | 29:32 | 29:32 |
+| C Horizontal expansion | 28:03 | 28:02 |
+| D Compact vertical | 28:14 | 27:56.8 |
+| E Earlier vertical timing | 23:14 | 22:34 |
+| F Military expansion | 25:43.1 | 24:45.1 |
+| G Defended extraction checkpoint | 21:06 | 20:34 |
+| H Peaceful victory | 28:14 | 27:56.8 |
+| I Poor opening recovery | 18:14 | 17:55 |
+| J Shortage recovery | 18:20 | 18:08 |
+| K Territory recovery | 19:27 | 19:08 |
+
+Ten routes launched successfully. Defended extraction produced 30 iron with one repair and the nest still active.
 ## F-001 v0.2 benchmark
 
 The figures above record v0.1. After F-001, all ten launch scenarios still reached victory. The defended extraction scenario retained its three-minute observation window and yielded 60 iron with one repair and an active nest. The military expansion took 13:19.1, including movement, combat and an extraction observation window measured in ordinary simulation ticks.

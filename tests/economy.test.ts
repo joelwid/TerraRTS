@@ -211,18 +211,19 @@ describe('fresh-start economy', () => {
     expect(world.stock().tools).toBeGreaterThan(0);
   });
 
-  it('recovers from spending all startup wood using the normal Hub demolition refund', () => {
+  it('builds Forestry for tools alone and recovers with zero wood', () => {
     const world = new World(map);
     place(world, 'terraformer', terraformer);
     place(world, 'ironMine', iron);
     const blacksmith = place(world, 'blacksmith', smith);
-    const hub = place(world, 'hub', { x: 52, y: 47 });
+    place(world, 'hub', { x: 52, y: 47 });
     step(world, 320);
     expect(world.stock().wood).toBe(0);
     expect(world.building(blacksmith)?.production?.status).toBe('shortage');
-    expect(world.preview('forestry', forestry).issue).toBe('insufficient-stock');
-    expect(world.execute({ type: 'demolish', id: hub })).toEqual({ ok: true, id: hub });
+    const before = world.stock();
+    expect(world.preview('forestry', forestry).issue).toBeUndefined();
     place(world, 'forestry', forestry);
+    expect(world.stock()).toEqual({ ...before, tools: before.tools - 5 });
     step(world, 2 * TICKS_PER_MINUTE);
     expect(world.productionOverview().net).toMatchObject({ wood: 10, iron: 10, tools: 10 });
   });
