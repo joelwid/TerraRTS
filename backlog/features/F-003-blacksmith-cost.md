@@ -1,6 +1,6 @@
 # F-003 — Remove tools from Blacksmith construction costs
 
-- Status: In review
+- Status: Done
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
@@ -34,6 +34,8 @@ No recipe changes.
 Read AGENTS.md and relevant docs. Owner-approved ticket behavior supersedes older design proposals within this scope. Clarify unresolved behavioral decisions before implementation; numerical examples are not final balance. Use a separate branch and submit a PR; do not auto-merge or deploy.
 
 ## Verification and outcome
+
+- The owner confirmed the playtest is complete.
 
 - The Blacksmith construction cost is 15 wood and 10 iron. Placement and the build menu read the shared definition. The tool production recipe still consumes one wood and one iron per tool.
 - The owner approved parallel implementation with F-001 and F-002. The benchmarks measure F-003 independently. Rerun them when combining the tickets because all three affect economic results.
