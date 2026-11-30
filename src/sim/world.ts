@@ -1,3 +1,4 @@
+import { ECONOMY_SPEED } from './economy-speed';
 import { ALIENS, buildingHealth, NESTS, REPAIR, towerAt } from '../data/defence';
 import { BUILDINGS, type BuildingType } from '../data/buildings';
 import { capacityAt, MILESTONES, nextUpgrade, recipeAt, type Level, type UpgradeLevel } from '../data/progression';
@@ -427,7 +428,7 @@ export class World {
         else if (this.claims[index] && this.map.tiles[index]?.buildable) this.fertile[index] = 1;
       }
     }
-    if (this.production.step(this.currentTick, this.isProducerActive)) this.productionRevision++;
+    if (this.production.step(this.currentTick, this.isProducerActive, ECONOMY_SPEED)) this.productionRevision++;
     for (const building of completed) {
       const recipe = BUILDINGS[building.type].production;
       if (recipe) this.production.add(building.id, recipe);

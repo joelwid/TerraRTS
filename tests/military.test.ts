@@ -46,9 +46,9 @@ describe('recruitment', () => {
     submit(world, { type: 'recruit', id, unit: 'infantry' });
     const second = submit(world, { type: 'recruit', id, unit: 'armored' });
     expect(world.stock()).toMatchObject({ rations: 985, weapons: 180, chips: 295 });
-    step(world, 99);
+    step(world, 49);
     expect(world.units()).toHaveLength(0);
-    expect(world.recruitmentQueue(id).map(({ remainingWork }) => remainingWork)).toEqual([2, 500]);
+    expect(world.recruitmentQueue(id).map(({ remainingWork }) => remainingWork)).toEqual([4, 500]);
     world.step();
     expect(world.units()).toMatchObject([{ type: 'infantry', health: 100 }]);
     expect(world.statistics()).toMatchObject({ population: 0, military: { recruited: 1 } });
@@ -102,12 +102,12 @@ describe('recruitment', () => {
     step(world, 300);
     const id = training(world, { x: 25, y: 15 });
     submit(world, { type: 'recruit', id, unit: 'infantry' });
-    step(world, 30);
+    step(world, 15);
     submit(world, { type: 'demolish', id: hub });
     step(world, 300);
     expect(world.recruitmentQueue(id)[0]?.remainingWork).toBe(140);
     submit(world, { type: 'place', building: 'hub', anchor });
-    step(world, 369);
+    step(world, 184);
     expect(world.units()).toHaveLength(1);
   });
 
@@ -127,18 +127,18 @@ describe('recruitment', () => {
     step(world, 150);
     expect(world.population().current).toBe(300);
     submit(world, { type: 'recruit', id, unit: 'infantry' });
-    step(world, 10);
+    step(world, 5);
     submit(world, { type: 'upgrade', id, level: 2 });
-    step(world, 200);
+    step(world, 100);
     expect(world.recruitmentQueue(id)[0]?.remainingWork).toBe(180);
-    step(world, 59);
+    step(world, 29);
     expect(world.units()).toHaveLength(0);
     world.step();
     expect(world.units()).toHaveLength(1);
     submit(world, { type: 'upgrade', id, level: 3 });
     step(world, 300);
     submit(world, { type: 'recruit', id, unit: 'armored' });
-    step(world, 124);
+    step(world, 62);
     expect(world.recruitmentQueue(id)[0]?.remainingWork).toBe(4);
     world.step();
     expect(world.recruitmentQueue(id)[0]?.remainingWork ?? 0).toBe(0);
@@ -259,11 +259,15 @@ describe('combat', () => {
       clock.speed = speed;
       for (let i = 0; i < frames; i++) clock.advance(delta, () => world.step());
       const stats = world.statistics();
-      expect(stats.military.damageDealt).toBeGreaterThan(0);
       return { units: world.units(), stats };
     }
-    expect(run(600, 10, 1)).toEqual(run(120, 50, 1));
-    expect(run(600, 10, 1)).toEqual(run(60, 50, 2));
+    const normal = run(120, 50, 1);
+    const fast = run(60, 50, 2);
+    const sameWallTime = run(60, 50, 1);
+    expect(normal.stats.military.damageDealt).toBeGreaterThan(sameWallTime.stats.military.damageDealt);
+    expect(fast.units).not.toEqual(sameWallTime.units);
+    expect(fast).toEqual(normal);
+    expect(run(600, 10, 1)).toEqual(normal);
   });
 
   it('keeps military debug opt-in, resets it on normal restart, and freezes units after launch', () => {

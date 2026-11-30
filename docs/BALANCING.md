@@ -48,3 +48,22 @@ The 18-unit stress case used three simultaneous recruitment queues, eight concur
 | Indexed occupancy per search | 3.05 s | 0.066 ms | 0.896 ms | 45.302 ms | 91.412 ms |
 
 The p99 spikes still matter when several units replan in the same tick. The benchmark reports search counts and tick time separately because commands can also run path searches.
+
+## F-001 v0.2 benchmark
+
+The figures above record v0.1. After F-001, all ten launch scenarios still reached victory. The defended extraction scenario retained its three-minute observation window and yielded 60 iron with one repair and an active nest. The military expansion took 13:19.1, including movement, combat and an extraction observation window measured in ordinary simulation ticks.
+
+| Route | v0.1 | F-001 at 1× |
+| --- | ---: | ---: |
+| Economic rush | 17:57 | 8:58.5 |
+| Mixed development | 29:32 | 14:46 |
+| Horizontal expansion | 28:03 | 14:01.5 |
+| Compact vertical and peaceful victory | 28:14 | 14:07 |
+| Optimized vertical | 23:14 | 11:37 |
+| Military expansion | 25:43.1 | 13:19.1 |
+| Defended extraction checkpoint | 21:06 | 12:03 |
+| Poor opening recovery | 18:14 | 9:07 |
+| Shortage recovery | 18:20 | 9:25 |
+| Territory recovery | 19:27 | 9:43.5 |
+
+The inner Iron Mine paid back five embodied iron in 25 seconds. The compact route's Forestry and Iron Mine upgrades produced their marginal payback in 44.8 and 55.6 seconds. The army and nest comparisons retained their previous outcomes. The stress scenario recruited 18 units. See the `f001` entry in [benchmark results](../benchmarks/results.json) for the recorded run.
