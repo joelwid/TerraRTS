@@ -1,3 +1,4 @@
+import { ECONOMY_SPEED } from '../sim/economy-speed';
 import { TICK_MS } from '../sim/clock';
 import type { Cost } from '../sim/inventory';
 import type { Level } from './progression';
@@ -24,7 +25,7 @@ const training = raw.recruitmentWorkPerTick.map((value) => positiveInteger(value
 if (training.length !== 3) throw new Error('Invalid recruitment rates');
 
 export function recruitmentRate(level: Level): number {
-  return training[level - 1]!;
+  return training[level - 1]! * ECONOMY_SPEED;
 }
 
 function definition(type: UnitType): UnitDefinition {
@@ -36,7 +37,7 @@ function definition(type: UnitType): UnitDefinition {
       !UNIT_TYPES.some((other) => other === counters && other !== type)) throw new Error(`Invalid unit ${type}`);
   const seconds = positiveInteger(data.seconds, type + ' recruitment time');
   return Object.freeze({
-    name, cost: amounts(data.cost, type + ' cost'), seconds, work: seconds * 1000 / TICK_MS * recruitmentRate(1),
+    name, cost: amounts(data.cost, type + ' cost'), seconds: seconds / ECONOMY_SPEED, work: seconds * 1000 / TICK_MS * training[0]!,
     health: positiveInteger(data.health, type + ' health'), damage: positiveInteger(data.damage, type + ' damage'),
     speed, range, cooldown: interval * 1000 / TICK_MS, counters: counters as UnitType,
   });

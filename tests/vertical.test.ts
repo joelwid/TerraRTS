@@ -54,7 +54,7 @@ describe('residence progression', () => {
     const id = build(world, 'residence', { x: 12, y: 13 });
     expect(world.building(id)?.footprint).toMatchObject({ width: 2, height: 2 });
     checkDelta(STARTING_STOCK, world.stock(), { wood: 20, tools: 10, rations: 20, water: 20 }, -1);
-    advance(world, 149);
+    advance(world, 74);
     expect(world.population().current).toBe(0);
     world.step();
     expect(world.population().current).toBe(10);
@@ -93,11 +93,11 @@ describe('residence progression', () => {
     expect([1, 2, 3].map((level) => capacityAt('residence', level as 1 | 2 | 3))).toEqual([10, 25, 50]);
     for (const type of ['forestry', 'farm', 'ironMine', 'waterTower', 'siliconMine'] as const) {
       expect([recipeAt(type, 1)?.batchesPerMinute, recipeAt(type, 2)?.batchesPerMinute, recipeAt(type, 3)?.batchesPerMinute])
-        .toEqual([10, 25, 40]);
+        .toEqual([20, 50, 80]);
     }
     for (const type of ['blacksmith', 'factory', 'armory'] as const) {
       expect([recipeAt(type, 1)?.batchesPerMinute, recipeAt(type, 2)?.batchesPerMinute, recipeAt(type, 3)?.batchesPerMinute])
-        .toEqual([5, 12, 20]);
+        .toEqual([10, 24, 40]);
       expect(nextUpgrade(type, 1)?.requiredPopulation).toBe(100);
       expect(nextUpgrade(type, 2)?.requiredPopulation).toBe(300);
     }
@@ -118,15 +118,15 @@ describe('building upgrade transactions', () => {
     expect(world.execute({ type: 'upgrade', id, level: 2 }).ok).toBe(true);
     checkDelta(before, world.stock(), nextUpgrade('ironMine', 1)!.cost, -1);
     expect(world.execute({ type: 'upgrade', id, level: 2 })).toMatchObject({ issue: 'wrong-stage' });
-    advance(world, 100);
+    advance(world, 50);
     expect(world.stock().iron).toBe(before.iron);
     expect(world.productionOverview().gross.iron).toBe(0);
     expect(world.execute({ type: 'cancelUpgrade', id }).ok).toBe(true);
     expect(world.stock()).toEqual(before);
     expect(world.execute({ type: 'cancelUpgrade', id })).toMatchObject({ issue: 'wrong-stage' });
     expect(world.stock()).toEqual(before);
-    expect(world.productionOverview().gross.iron).toBe(10);
-    advance(world, 29);
+    expect(world.productionOverview().gross.iron).toBe(20);
+    advance(world, 14);
     expect(world.stock()).toEqual(before);
     world.step();
     expect(world.stock().iron).toBe(before.iron + 1);
@@ -144,9 +144,9 @@ describe('building upgrade transactions', () => {
     const before = world.stock().iron;
     clock.speed = 0;
     clock.advance(20000, () => world.step());
-    expect(world.building(id)?.upgrade?.remainingTicks).toBe(200);
+    expect(world.building(id)?.upgrade?.remainingTicks).toBe(100);
     clock.speed = 2;
-    clock.advance(9950, () => world.step());
+    clock.advance(4950, () => world.step());
     expect(world.building(id)?.upgrade?.remainingTicks).toBe(1);
     clock.advance(50, () => world.step());
     expect(world.building(id)).toMatchObject({ level: 2, footprint, production: { paused: true } });
@@ -154,8 +154,8 @@ describe('building upgrade transactions', () => {
     expect(world.stock().iron).toBe(before);
     world.execute({ type: 'pauseProduction', id, paused: false });
     advance(world, TICKS_PER_MINUTE);
-    expect(world.stock().iron - before).toBe(25);
-    expect(world.productionOverview()).toMatchObject({ gross: { iron: 25 }, actual: { iron: 25 } });
+    expect(world.stock().iron - before).toBe(50);
+    expect(world.productionOverview()).toMatchObject({ gross: { iron: 50 }, actual: { iron: 50 } });
   });
 
   it('freezes disconnected upgrades, restores residence capacity on reclamation and never credits population twice', () => {
@@ -168,13 +168,13 @@ describe('building upgrade transactions', () => {
     advance(world, BUILDINGS.residence.duration);
     expect(world.population().current).toBe(60);
     expect(world.execute({ type: 'upgrade', id: home, level: 2 }).ok).toBe(true);
-    advance(world, 50);
+    advance(world, 25);
     world.execute({ type: 'demolish', id: link });
     advance(world, 300);
     expect(world.population().current).toBe(50);
-    expect(world.building(home)?.upgrade?.remainingTicks).toBe(150);
+    expect(world.building(home)?.upgrade?.remainingTicks).toBe(75);
     build(world, 'hub', anchor);
-    advance(world, BUILDINGS.hub.duration + 149);
+    advance(world, BUILDINGS.hub.duration + 74);
     expect(world.population().current).toBe(75);
     advance(world, 200);
     expect(world.population().current).toBe(75);
@@ -215,14 +215,14 @@ describe('economic routes', () => {
     const { world, paybacks } = playEconomicMatch(strategy);
     expect(paybacks.every(({ ticks }) => ticks !== undefined)).toBe(true);
     expect(world.won).toBe(true);
-    expect(world.tick).toBeLessThanOrEqual(30 * TICKS_PER_MINUTE);
+    expect(world.tick).toBeLessThanOrEqual(15 * TICKS_PER_MINUTE);
     const { population, hubs, upgradesCompleted } = world.statistics();
     if (strategy === 'horizontal') {
-      expect(world.tick).toBe(16820);
+      expect(world.tick).toBe(8415);
       expect([population, hubs, upgradesCompleted]).toEqual([0, 4, 0]);
     } else if (strategy === 'optimized') {
-      expect(world.tick).toBeGreaterThanOrEqual(15 * TICKS_PER_MINUTE);
-      expect(world.tick).toBeLessThanOrEqual(20 * TICKS_PER_MINUTE);
+      expect(world.tick).toBeGreaterThanOrEqual(7.5 * TICKS_PER_MINUTE);
+      expect(world.tick).toBeLessThanOrEqual(10 * TICKS_PER_MINUTE);
       expect([population, hubs, upgradesCompleted]).toEqual([0, 2, 0]);
     } else {
       expect(population).toBeGreaterThanOrEqual(50);

@@ -149,11 +149,11 @@ describe('match flow', () => {
     expect(match.world.tick).toBe(0);
   });
 
-  it('wins a fresh peaceful match within 20–30 minutes using the real economy', () => {
+  it('wins a fresh peaceful match within 10–15 minutes using the real economy', () => {
     const { world, actions, waits } = playEconomicMatch();
     expect(world.won).toBe(true);
-    expect(world.tick).toBeGreaterThanOrEqual(20 * TICKS_PER_MINUTE);
-    expect(world.tick).toBeLessThanOrEqual(30 * TICKS_PER_MINUTE);
+    expect(world.tick).toBeGreaterThanOrEqual(10 * TICKS_PER_MINUTE);
+    expect(world.tick).toBeLessThanOrEqual(15 * TICKS_PER_MINUTE);
     expect(world.statistics()).toMatchObject({ buildingsCompleted: 17, produced: { chips: 45 } });
     expect(actions.every(({ stock }) => RESOURCES.every((resource) => stock[resource] >= 0))).toBe(true);
     expect(waits.find(({ goal }) => goal === 'assembly')?.limiting).toContain('iron');

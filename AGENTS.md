@@ -4,7 +4,7 @@ Read all project docs before editing. Latest explicit owner-approved design deci
 
 ## Work assignment
 
-For feature or bug tickets (F-NNN or B-NNN), follow [.agents/skills/terra-rts/SKILL.md](.agents/skills/terra-rts/SKILL.md) and [backlog/README.md](backlog/README.md). This applies even when the agent client does not support skill invocation syntax. Implement exactly one explicitly assigned Ready ticket, with dependencies completed, in the approved sequence. Do not autonomously select work. For explicitly assigned roadmap work, implement one milestone at a time from docs/ROADMAP.md.
+For feature or bug tickets (F-NNN or B-NNN), follow [.agents/skills/terra-rts/SKILL.md](.agents/skills/terra-rts/SKILL.md) and [backlog/README.md](backlog/README.md). This applies even when the agent client does not support skill invocation syntax. Implement exactly one explicitly assigned Ready ticket, with dependencies completed. Explicitly assigned Ready features without dependencies may run out of numerical order and in parallel without additional confirmation; retain the approved sequence for other features unless the owner permits deviation. Do not autonomously select work. For explicitly assigned roadmap work, implement one milestone at a time from docs/ROADMAP.md.
 
 ## Engineering constraints
 

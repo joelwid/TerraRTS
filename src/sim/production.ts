@@ -71,13 +71,21 @@ export class Production {
     return { status: job.blocked ? 'shortage' : 'running', paused: false, batches: job.batches };
   }
 
-  step(tick: number, isActive: (id: number) => boolean): boolean {
+  step(tick: number, isActive: (id: number) => boolean, workSteps = 1): boolean {
     let changed = false;
     while (this.history[0] && this.history[0].tick <= tick - TICKS_PER_MINUTE) {
       this.history.shift();
       changed = true;
     }
 
+    for (let work = 1; work <= workSteps; work++) {
+      changed = this.advance(tick, (tick - 1) * workSteps + work, isActive) || changed;
+    }
+    return changed;
+  }
+
+  private advance(tick: number, workTick: number, isActive: (id: number) => boolean): boolean {
+    let changed = false;
     const due: Job[] = [];
     const rawSupply = new Set<Resource>();
     for (const job of this.jobs.values()) {
@@ -87,7 +95,7 @@ export class Production {
       }
       if (job.elapsed < job.recipe.interval) {
         job.elapsed++;
-        if (job.elapsed === job.recipe.interval) job.dueSince = tick;
+        if (job.elapsed === job.recipe.interval) job.dueSince = workTick;
       }
       if (job.dueSince) due.push(job);
     }

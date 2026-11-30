@@ -1,4 +1,5 @@
-import { TICK_MS, TICKS_PER_MINUTE } from '../sim/clock';
+import { ECONOMY_SPEED, economicDuration } from '../sim/economy-speed';
+import { TICKS_PER_MINUTE } from '../sim/clock';
 import type { Cost } from '../sim/inventory';
 import { BUILDINGS, type BuildingType, type Recipe } from './buildings';
 import raw from './progression.json';
@@ -42,8 +43,8 @@ export const UPGRADE_GROUPS = Object.freeze(Object.entries(raw.groups).map(([id,
       throw new Error(`Invalid level ${level} for ${id}`);
     }
     return Object.freeze({
-      level, requiredPopulation, rate,
-      duration: durations[index]! * 1000 / TICK_MS,
+      level, requiredPopulation, rate: rate && rate * ECONOMY_SPEED,
+      duration: economicDuration(durations[index]!),
       cost: amounts(costs[index], id + ' upgrade cost'),
     });
   }));
@@ -66,5 +67,5 @@ export function recipeAt(type: BuildingType, level: Level): Recipe | undefined {
   const base = BUILDINGS[type].production;
   const rate = level > 1 ? byBuilding.get(type)?.[level - 2]?.rate : undefined;
   if (!base || !rate) return base;
-  return { ...base, batchesPerMinute: rate, interval: TICKS_PER_MINUTE / rate };
+  return { ...base, batchesPerMinute: rate, interval: TICKS_PER_MINUTE * ECONOMY_SPEED / rate };
 }

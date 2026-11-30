@@ -1,4 +1,9 @@
 # Economy and balancing seeds
+
+## v0.2 economic pacing (F-001)
+
+At 1×, a completed level-1 Iron Mine produces 20 iron per minute. It yields 40 iron in two minutes of operation, or one wall-clock minute at 2×. Construction takes 10 simulation seconds. Other producers complete twice as many batches per simulation minute, with the same materials consumed and produced in each batch. The build menu and upgrade previews show durations and rates at 1×. The milestone figures below describe the v0.1 baseline.
+
 Eight shared unlimited stocks: wood, iron, water, silicon, rations, tools, chips, weapons. Population separate. Automatic production, atomic input/output batches, no negative stock; pause on shortages and resume automatically. Manual production pause. Stable deterministic allocation order; avoid starvation where possible. All costs upfront; parallel construction; occupied immediately; operational on completion.
 
 | Building | Footprint | Wood | Iron | Tools | Chips | Seconds |

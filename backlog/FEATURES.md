@@ -4,12 +4,12 @@ See [workflow](README.md) and [template](templates/FEATURE.md).
 
 ## v0.2 — Explore, develop, fortify and escape
 
-Implement in ascending ID order unless the owner explicitly approves a different sequence. Dependencies must be Done before starting. Ready means scope is agreed, not authorization to start. Proposed items need clarification before implementation. Priorities remain TBD; sequence is not severity.
+Ascending ID order is recommended. Explicitly assigned Ready features with no dependencies may be implemented out of order and in parallel without additional confirmation. For other features, follow the approved sequence unless the owner permits deviation. Dependencies must be Done before starting. Ready means scope is agreed, not authorization to start. Proposed items need clarification before implementation. Priorities remain TBD; sequence is not severity.
 
 | ID | Feature | Priority | Status | Target release | Dependencies |
 | --- | --- | --- | --- | --- | --- |
-| [F-001](features/F-001-economic-speed.md) | Accelerate economic simulation | TBD | Ready | v0.2 | — |
 | [F-002](features/F-002-forestry-cost.md) | Remove wood from Forestry construction costs | TBD | Done | v0.2 | — |
+| [F-001](features/F-001-economic-speed.md) | Accelerate economic simulation | TBD | Done | v0.2 | — |
 | [F-003](features/F-003-blacksmith-cost.md) | Remove tools from Blacksmith construction costs | TBD | Ready | v0.2 | — |
 | [F-004](features/F-004-agriculture-footprint.md) | Reduce agricultural footprints to 3×3 | TBD | Ready | v0.2 | — |
 | [F-005](features/F-005-outposts.md) | Introduce Outposts and replace starting Hub | TBD | Proposed | v0.2 | — |

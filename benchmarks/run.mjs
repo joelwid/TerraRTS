@@ -25,10 +25,10 @@ try {
         report.final.aliens.nestsDestroyed || Object.keys(report.spent.defence).length)) {
       throw new Error('The peaceful route used combat or defence');
     }
-    if (strategy === 'contested' && (extraction?.production?.batches !== 30 ||
+    if (strategy === 'contested' && (extraction?.production?.batches !== 60 ||
         report.actions.filter(({ command }) => command.type === 'repair').length !== 1 ||
         report.final.aliens.nestsDestroyed)) {
-      throw new Error('Contested extraction did not reach 30 iron with one repair and the nest still active');
+      throw new Error('Contested extraction did not reach 60 iron with one repair and the nest still active');
     }
     const { tick, population, hubs, buildings, upgradesCompleted } = report.final;
     const seconds = tick / 10;

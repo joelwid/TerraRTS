@@ -68,3 +68,21 @@ With Forestry priced at five tools, the existing build orders produced these tim
 | K Territory recovery | 19:27 | 19:08 |
 
 Ten routes launched successfully. Defended extraction produced 30 iron with one repair and the nest still active.
+## F-001 v0.2 benchmark
+
+The figures above record v0.1. After F-001, all ten launch scenarios still reached victory. The defended extraction scenario retained its three-minute observation window and yielded 60 iron with one repair and an active nest. The military expansion took 13:19.1, including movement, combat and an extraction observation window measured in ordinary simulation ticks.
+
+| Route | v0.1 | F-001 at 1× |
+| --- | ---: | ---: |
+| Economic rush | 17:57 | 8:58.5 |
+| Mixed development | 29:32 | 14:46 |
+| Horizontal expansion | 28:03 | 14:01.5 |
+| Compact vertical and peaceful victory | 28:14 | 14:07 |
+| Optimized vertical | 23:14 | 11:37 |
+| Military expansion | 25:43.1 | 13:19.1 |
+| Defended extraction checkpoint | 21:06 | 12:03 |
+| Poor opening recovery | 18:14 | 9:07 |
+| Shortage recovery | 18:20 | 9:25 |
+| Territory recovery | 19:27 | 9:43.5 |
+
+The inner Iron Mine paid back five embodied iron in 25 seconds. The compact route's Forestry and Iron Mine upgrades produced their marginal payback in 44.8 and 55.6 seconds. The army and nest comparisons retained their previous outcomes. The stress scenario recruited 18 units. See the `f001` entry in [benchmark results](../benchmarks/results.json) for the recorded run.

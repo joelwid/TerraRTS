@@ -13,7 +13,7 @@ Accept `implement F-001` or `implement B-001` with this skill. Require exactly o
 
 - Read root AGENTS.md, backlog/README.md, the relevant backlog index, assigned ticket and all project design/architecture/testing docs.
 - Locate the unique Markdown file under backlog/features/ or backlog/bugs/ by ID. Check index and ticket agree.
-- Require Ready status and all listed dependencies Done and merged. Respect the approved implementation sequence unless the owner explicitly permits deviation.
+- Require Ready status and all listed dependencies Done and merged. Ascending feature IDs are a recommended sequence, not a gate for dependency-free features. An explicitly assigned Ready feature with no dependencies may be implemented immediately, even while lower-numbered tickets are unfinished or running in parallel; do not ask for additional confirmation solely because of its ID. For features with dependencies, retain the approved sequence unless the owner explicitly permits deviation, and always require dependencies Done and merged.
 - Check current branch, working tree, latest main and existing branches/PRs for overlapping work. Preserve unrelated user changes; stop if safe isolation is impossible.
 - If Proposed, blocked, already implemented, or materially ambiguous, report the blocker and ask for clarification. Do not silently choose mechanics or balance values. An explicit owner decision may resolve a question; record it before proceeding.
 - Summarize scope, dependencies and intended verification.
