@@ -1,6 +1,6 @@
 # F-002 — Remove wood from Forestry construction costs
 
-- Status: In review
+- Status: Done
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
@@ -35,6 +35,7 @@ The owner approved implementing F-002 in parallel with F-001.
 
 ## Verification and outcome
 
+- The owner completed the manual playtest and approved marking F-002 Done in PR #10.
 - `npm ci --cache /tmp/terrarts-npm`, `npm run typecheck`, `npm test` (95 tests) and `npm run build` passed. Vite reported its existing bundle-size warning.
 - `npm run benchmark -- /tmp/terrarts-f002-results.json` passed all 11 economic scenarios and completed the combat and stress trials. Ten routes launched, and defended extraction yielded 30 iron with one repair and the nest still active. See the [timing comparison](../../docs/BALANCING.md#f-002-forestry-construction-cost).
 - Production preview in Chromium at 1× and 2× showed a five-tool Forestry price and allowed placement with zero wood. Placement debited exactly five tools and wood stayed at zero.
