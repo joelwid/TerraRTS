@@ -4,7 +4,7 @@ See [workflow](README.md) and [template](templates/FEATURE.md).
 
 ## v0.2 — Explore, develop, fortify and escape
 
-Implement in ascending ID order unless the owner explicitly approves a different sequence. Dependencies must be Done before starting. Ready means scope is agreed, not authorization to start. Proposed items need clarification before implementation. Priorities remain TBD; sequence is not severity.
+Ascending ID order is recommended. Explicitly assigned Ready features with no dependencies may be implemented out of order and in parallel without additional confirmation. For other features, follow the approved sequence unless the owner permits deviation. Dependencies must be Done before starting. Ready means scope is agreed, not authorization to start. Proposed items need clarification before implementation. Priorities remain TBD; sequence is not severity.
 
 | ID | Feature | Priority | Status | Target release | Dependencies |
 | --- | --- | --- | --- | --- | --- |
