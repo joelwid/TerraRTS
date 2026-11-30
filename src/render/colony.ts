@@ -3,6 +3,8 @@ import type { BuildingType } from '../data/buildings';
 import type { TerrainMap } from '../data/map';
 import type { Footprint, Point } from '../sim/grid';
 import type { World } from '../sim/world';
+import type { UnitView } from '../sim/military';
+import { drawUnit } from './units';
 import { compareDepth, diamond, footprintDepth, project } from './isometric';
 
 type Colors = readonly [number, number, number];
@@ -15,6 +17,7 @@ interface Landmark {
 }
 
 const BUILDING_STYLES: Record<BuildingType, Pick<Landmark, 'height' | 'colors'>> = {
+  barracks: { height: 40, colors: [0x9a9e77, 0x575c41, 0x6e7552] },
   hub: { height: 55, colors: [0xbd9166, 0x624837, 0x865d44] },
   scanner: { height: 43, colors: [0x87a8be, 0x465a6a, 0x607e91] },
   terraformer: { height: 29, colors: [0xa5bd76, 0x546840, 0x73884e] },
@@ -46,12 +49,10 @@ function drawLandmark(graphics: Phaser.GameObjects.Graphics, { footprint, height
 
 export function drawColony(
   terrain: Phaser.GameObjects.Graphics,
-  objects: Phaser.GameObjects.Graphics,
   map: TerrainMap,
   world: World,
 ): void {
   terrain.clear();
-  objects.clear();
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const tile = world.tileAt({ x, y })!;
@@ -78,6 +79,13 @@ export function drawColony(
     }
   }
 
+}
+
+export function drawObjects(
+  objects: Phaser.GameObjects.Graphics, map: TerrainMap, world: World,
+  units: readonly UnitView[], selected: ReadonlySet<number>,
+): void {
+  objects.clear();
   const landmarks: Landmark[] = map.rock.map((region) => ({
     id: `rock-${region.x}-${region.y}`,
     footprint: { x: region.x, y: region.y, width: 1, height: Math.min(2, region.height) },
@@ -98,10 +106,16 @@ export function drawColony(
     });
   }
 
-  const sorted = landmarks.map((landmark) => ({
-    ...landmark,
-    depth: footprintDepth(landmark.footprint),
-    screenX: project(landmark.footprint).x,
-  })).sort(compareDepth);
-  sorted.forEach((landmark) => drawLandmark(objects, landmark));
+  const nodes = landmarks.map((landmark) => ({
+    id: landmark.id, depth: footprintDepth(landmark.footprint), screenX: project(landmark.footprint).x,
+    draw: () => drawLandmark(objects, landmark),
+  }));
+  for (const unit of units) {
+    const position = project(unit.position);
+    nodes.push({
+      id: `unit-${String(unit.id).padStart(8, '0')}`, depth: position.y, screenX: position.x,
+      draw: () => drawUnit(objects, unit, selected.has(unit.id), world.tick),
+    });
+  }
+  nodes.sort(compareDepth).forEach(({ draw }) => draw());
 }

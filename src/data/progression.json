@@ -34,9 +34,18 @@
     },
     "refining": {
       "label": "Refining",
-      "buildings": ["blacksmith", "factory", "armory", "barracks"],
+      "buildings": ["blacksmith", "factory", "armory"],
       "requirements": [100, 300],
       "rates": [12, 20],
+      "costs": [
+        { "iron": 20, "tools": 20 },
+        { "iron": 30, "tools": 30, "chips": 10 }
+      ]
+    },
+    "recruitment": {
+      "label": "Barracks",
+      "buildings": ["barracks"],
+      "requirements": [100, 300],
       "costs": [
         { "iron": 20, "tools": 20 },
         { "iron": 30, "tools": 30, "chips": 10 }

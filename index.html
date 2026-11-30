@@ -39,7 +39,7 @@
         <output id="placement" aria-live="off"></output>
       </section>
       <div class="match-area">
-        <div id="world"></div>
+        <div id="world"><div id="drag-box" hidden></div></div>
         <aside class="rocket-panel" aria-labelledby="rocket-title">
           <h2 id="rocket-title">Rocket launch</h2>
           <ol id="rocket-requirements"></ol>
@@ -61,6 +61,16 @@
             <progress id="upgrade-progress" aria-label="Upgrade progress" hidden></progress>
             <button id="upgrade-action" type="button"></button>
           </div>
+          <section id="military-hud" aria-label="Military" hidden>
+            <div id="unit-orders" hidden>
+              <output id="unit-selection"></output>
+              <button id="attack-move" type="button" aria-pressed="false">Attack-move (A)</button>
+            </div>
+            <div id="recruitment" hidden>
+              <div id="recruit-options" role="group" aria-label="Recruit"></div>
+              <ul id="recruit-queue" aria-label="Recruitment queue"></ul>
+            </div>
+          </section>
           <output id="feedback" aria-live="polite"></output>
         </div>
         <div class="controls">
@@ -77,6 +87,7 @@
       <p>Establish a colony on Frontier Basin and launch a rocket.</p>
       <div class="dialog-actions">
         <button id="menu-start" type="button">Start match</button>
+        <button id="menu-debug" type="button">Combat sandbox</button>
         <button id="menu-continue" type="button" hidden>Continue</button>
       </div>
     </dialog>

@@ -1,9 +1,12 @@
 import { BUILDINGS, type BuildingType } from '../data/buildings';
 import { capacityAt, MILESTONES, nextUpgrade, recipeAt, type Level, type UpgradeLevel } from '../data/progression';
+import { UNITS, type UnitType } from '../data/units';
 import { ROCKET } from '../data/rocket';
 import type { TerrainMap, Tile } from '../data/map';
 import { contains, footprintTiles, tileIndex, type Footprint, type Point } from './grid';
 import { Inventory, RESOURCES, STARTING_STOCK, type Stock } from './inventory';
+import { Military, type UnitOrder } from './military';
+import { Recruitment } from './recruitment';
 import { Production, type ProductionOverview, type ProductionStatus } from './production';
 import { Rocket, type RocketAction } from './rocket';
 import { isClaimed, resolveClaims, tilesInRadius } from './territory';
@@ -41,7 +44,7 @@ interface TileView extends Omit<Tile, 'deposit'> {
 
 export type PlacementIssue =
   | 'outside-map' | 'unbuildable' | 'occupied' | 'unclaimed'
-  | 'requires-fertile-soil' | 'requires-matching-deposit' | 'insufficient-stock' | 'spaceport-exists';
+  | 'requires-fertile-soil' | 'requires-matching-deposit' | 'insufficient-stock' | 'spaceport-exists' | 'units-in-footprint';
 export type Placement = { footprint: Footprint; issue?: PlacementIssue };
 
 export type Command =
@@ -50,7 +53,10 @@ export type Command =
   | { type: 'pauseProduction'; id: number; paused: boolean }
   | { type: 'rocketStage'; action: RocketAction }
   | { type: 'upgrade'; id: number; level: UpgradeLevel }
-  | { type: 'cancelUpgrade'; id: number };
+  | { type: 'cancelUpgrade'; id: number }
+  | { type: 'recruit'; id: number; unit: UnitType }
+  | { type: 'cancelRecruit'; id: number; recruit: number }
+  | { type: 'orderUnits'; ids: readonly number[]; order: UnitOrder };
 
 type RocketIssue = 'wrong-stage' | 'spaceport-inactive' | 'insufficient-stock';
 
@@ -58,11 +64,14 @@ type UpgradeIssue = 'wrong-stage' | 'unclaimed' | 'insufficient-stock' | 'milest
 
 type CommandResult =
   | { ok: true; id: number }
-  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-hub' | 'wrong-stage' | 'not-a-producer' | 'match-ended' | 'spaceport-inactive' | UpgradeIssue };
+  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-hub' | 'wrong-stage' | 'not-a-producer' | 'match-ended' | 'spaceport-inactive' | UpgradeIssue | 'barracks-inactive' | 'missing-recruit' | 'invalid-order' };
 
 export class World {
   private readonly inventory: Inventory;
   private readonly production: Production;
+  private readonly recruitment: Recruitment;
+  private readonly military: Military;
+  private navigationRevision = 0;
   private rocket = new Rocket();
   private spaceportId?: number;
   private buildingsCompleted = 0;
@@ -82,9 +91,11 @@ export class World {
 
   private readonly original: Building;
 
-  constructor(private readonly map: TerrainMap, initialStock: Stock = STARTING_STOCK) {
+  constructor(private readonly map: TerrainMap, initialStock: Stock = STARTING_STOCK, readonly debug = false) {
     this.inventory = new Inventory(initialStock);
     this.production = new Production(this.inventory);
+    this.recruitment = new Recruitment(this.inventory);
+    this.military = new Military(map, this.isWalkable);
     this.scanned = new Uint8Array(map.tiles.length);
     this.fertile = new Uint8Array(map.tiles.length);
     this.claims = new Uint8Array(map.tiles.length);
@@ -93,6 +104,14 @@ export class World {
     }
     this.original = this.addBuilding('hub', { ...map.start }, true);
     this.updateClaims();
+    if (debug) {
+      this.military.add('infantry', 'player', { x: 51, y: 46 });
+      this.military.add('armored', 'player', { x: 51, y: 48 });
+      this.military.add('antiArmored', 'player', { x: 51, y: 50 });
+      this.military.add('infantry', 'debug', { x: 60, y: 47 }, true);
+      this.military.add('armored', 'debug', { x: 61, y: 49 }, true);
+      this.military.add('antiArmored', 'debug', { x: 60, y: 52 }, true);
+    }
   }
 
   get tick(): number { return this.currentTick; }
@@ -140,6 +159,15 @@ export class World {
     };
   }
 
+  units() { return this.military.views(); }
+
+  recruitmentQueue(id: number) { return this.recruitment.view(id); }
+
+  recruitmentIssue(id: number, type: UnitType) {
+    if (this.barracksLevel(id) === undefined) return 'barracks-inactive';
+    if (!this.inventory.canPay(UNITS[type].cost)) return 'insufficient-stock';
+  }
+
   statistics() {
     return {
       tick: this.tick,
@@ -152,6 +180,7 @@ export class World {
       claimedTiles: this.claims.reduce((total, claimed) => total + claimed, 0),
       produced: this.production.totals(),
       stock: this.stock(),
+      military: this.military.statistics(),
     };
   }
 
@@ -195,6 +224,7 @@ export class World {
     }
     const indices = footprintTiles(footprint).map((tile) => tileIndex(this.map, tile));
     if (indices.some((index) => !this.map.tiles[index]?.buildable)) return { footprint, issue: 'unbuildable' };
+    if (this.military.occupies(footprint)) return { footprint, issue: 'units-in-footprint' };
     if (indices.some((index) => this.occupancy.has(index))) return { footprint, issue: 'occupied' };
     if (indices.some((index) => !this.claims[index])) return { footprint, issue: 'unclaimed' };
     if (fertile && indices.some((index) => !this.fertile[index])) return { footprint, issue: 'requires-fertile-soil' };
@@ -212,6 +242,11 @@ export class World {
 
   execute(command: Command): CommandResult {
     if (this.won) return { ok: false, issue: 'match-ended' };
+    if (command.type === 'orderUnits') {
+      return this.military.issue(command.ids, command.order, this.navigationRevision, this.currentTick)
+        ? { ok: true, id: command.ids[0]! }
+        : { ok: false, issue: 'invalid-order' };
+    }
     if (command.type === 'rocketStage') {
       const issue = this.rocketIssue(command.action);
       if (issue) return { ok: false, issue };
@@ -233,6 +268,19 @@ export class World {
 
     const building = this.buildings.get(command.id);
     if (!building) return { ok: false, issue: 'missing-building' };
+    if (command.type === 'recruit') {
+      const issue = this.recruitmentIssue(building.id, command.unit);
+      if (issue) return { ok: false, issue };
+      const id = this.recruitment.enqueue(building.id, command.unit);
+      if (id === undefined) return { ok: false, issue: 'insufficient-stock' };
+      this.productionRevision++;
+      return { ok: true, id };
+    }
+    if (command.type === 'cancelRecruit') {
+      if (!this.recruitment.cancel(building.id, command.recruit)) return { ok: false, issue: 'missing-recruit' };
+      this.productionRevision++;
+      return { ok: true, id: command.recruit };
+    }
     if (command.type === 'upgrade') {
       const preview = this.upgradePreview(building.id);
       if (!preview || preview.level !== command.level) return { ok: false, issue: 'wrong-stage' };
@@ -267,6 +315,8 @@ export class World {
       this.rocket = new Rocket();
     }
     this.production.remove(building.id);
+    this.recruitment.remove(building.id);
+    this.navigationRevision++;
     for (const tile of footprintTiles(building.footprint)) {
       this.occupancy.delete(tileIndex(this.map, tile));
     }
@@ -316,6 +366,8 @@ export class World {
       const recipe = BUILDINGS[building.type].production;
       if (recipe) this.production.add(building.id, recipe);
     }
+    this.military.step(this.currentTick, this.navigationRevision);
+    this.recruitment.step(this.barracksLevel, (id, type) => this.military.spawn(type, this.buildings.get(id)!.footprint));
     this.rocketStep();
     this.buildingsCompleted += completed.length;
     const upgraded = this.stepUpgrades();
@@ -324,6 +376,17 @@ export class World {
       this.stateRevision++;
     }
   }
+
+  private readonly isWalkable = (tile: Point): boolean => {
+    if (!contains(this.map, tile)) return false;
+    const index = tileIndex(this.map, tile);
+    return this.map.tiles[index]?.walkable === true && !this.occupancy.has(index);
+  };
+
+  private readonly barracksLevel = (id: number): Level | undefined => {
+    const building = this.buildings.get(id);
+    if (building?.type === 'barracks' && this.active(building) && !building.upgrade) return building.level;
+  };
 
   private refundPendingUpgrade(building: Building): void {
     if (building.upgrade) this.inventory.refund(nextUpgrade(building.type, building.level)!.cost, 1);
@@ -377,6 +440,7 @@ export class World {
       finishTick: original ? this.currentTick : this.currentTick + BUILDINGS[type].duration,
     };
     this.buildings.set(id, building);
+    this.navigationRevision++;
     for (const tile of footprintTiles(footprint)) this.occupancy.set(tileIndex(this.map, tile), id);
     return building;
   }

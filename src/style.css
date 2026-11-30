@@ -186,3 +186,18 @@ dialog h3 { font-size: .95rem; }
 #upgrade-controls[hidden] { display: none; }
 #upgrade-controls { margin-top: .35rem; }
 #upgrade-progress { width: 6rem; accent-color: #e9bb80; }
+
+#world { position: relative; }
+#drag-box {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid #f4c084;
+  background: #f4c08425;
+}
+#military-hud { margin-top: .35rem; font-size: .84rem; }
+#unit-selection { color: #d5baa1; margin-right: .45rem; }
+#recruit-options, #recruit-queue li { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
+#recruit-queue { padding: 0; margin: .35rem 0 0; max-height: 6rem; overflow-y: auto; }
+#recruit-queue:empty { display: none; }
+#recruit-queue progress { width: 5rem; accent-color: #e9bb80; }

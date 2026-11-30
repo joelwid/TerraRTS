@@ -28,3 +28,5 @@ The rocket tracker shows the Spaceport and both rocket stages from the opening t
 See the [peaceful playthrough](docs/PLAYTHROUGH.md) for the route and balance comparison. See [Basic economy](docs/ECONOMY.md#milestone-3-basic-economy) for a verified opening on Frontier Basin.
 
 Build Residences to unlock upgrades. Select a completed building to review the next level, its cost, and its effect. The [vertical growth notes](docs/VERTICAL.md) compare four tested routes.
+
+Build a Barracks to recruit units, or choose **Combat sandbox** from the main menu to try unit selection, movement, and combat. The [military notes](docs/MILITARY.md#milestone-6-implementation) cover controls and measured matchups.
