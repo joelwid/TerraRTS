@@ -177,3 +177,12 @@ dialog h3 { font-size: .95rem; }
   .match-area { grid-template-columns: minmax(0, 1fr) 10rem; }
   .rocket-panel { padding: .55rem; }
 }
+
+.population-bar, #upgrade-description {
+  color: #d5baa1;
+  font-size: .83rem;
+}
+.population-bar strong { color: #f4c084; }
+#upgrade-controls[hidden] { display: none; }
+#upgrade-controls { margin-top: .35rem; }
+#upgrade-progress { width: 6rem; accent-color: #e9bb80; }

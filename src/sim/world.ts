@@ -1,11 +1,18 @@
 import { BUILDINGS, type BuildingType } from '../data/buildings';
+import { capacityAt, MILESTONES, nextUpgrade, recipeAt, type Level, type UpgradeLevel } from '../data/progression';
 import { ROCKET } from '../data/rocket';
 import type { TerrainMap, Tile } from '../data/map';
 import { contains, footprintTiles, tileIndex, type Footprint, type Point } from './grid';
-import { Inventory, STARTING_STOCK, type Stock } from './inventory';
+import { Inventory, RESOURCES, STARTING_STOCK, type Stock } from './inventory';
 import { Production, type ProductionOverview, type ProductionStatus } from './production';
 import { Rocket, type RocketAction } from './rocket';
 import { isClaimed, resolveClaims, tilesInRadius } from './territory';
+
+interface UpgradeProgress {
+  readonly target: UpgradeLevel;
+  readonly duration: number;
+  readonly remainingTicks: number;
+}
 
 interface Building {
   readonly id: number;
@@ -14,12 +21,14 @@ interface Building {
   readonly original: boolean;
   readonly finishTick: number;
   readonly complete: boolean;
+  readonly level: Level;
+  readonly upgrade?: UpgradeProgress;
 }
 
 export interface BuildingView extends Building {
   readonly active: boolean;
   readonly remainingTicks: number;
-  readonly production?: { status: ProductionStatus; paused: boolean };
+  readonly production?: { status: ProductionStatus; paused: boolean; batches: number };
 }
 
 interface TileView extends Omit<Tile, 'deposit'> {
@@ -39,13 +48,17 @@ export type Command =
   | { type: 'place'; building: BuildingType; anchor: Point }
   | { type: 'cancel' | 'demolish'; id: number }
   | { type: 'pauseProduction'; id: number; paused: boolean }
-  | { type: 'rocketStage'; action: RocketAction };
+  | { type: 'rocketStage'; action: RocketAction }
+  | { type: 'upgrade'; id: number; level: UpgradeLevel }
+  | { type: 'cancelUpgrade'; id: number };
 
 type RocketIssue = 'wrong-stage' | 'spaceport-inactive' | 'insufficient-stock';
 
+type UpgradeIssue = 'wrong-stage' | 'unclaimed' | 'insufficient-stock' | 'milestone-locked';
+
 type CommandResult =
   | { ok: true; id: number }
-  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-hub' | 'wrong-stage' | 'not-a-producer' | 'match-ended' | 'spaceport-inactive' };
+  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-hub' | 'wrong-stage' | 'not-a-producer' | 'match-ended' | 'spaceport-inactive' | UpgradeIssue };
 
 export class World {
   private readonly inventory: Inventory;
@@ -53,6 +66,9 @@ export class World {
   private rocket = new Rocket();
   private spaceportId?: number;
   private buildingsCompleted = 0;
+  private upgradesCompleted = 0;
+  private activePopulation = 0;
+  private peakPopulation = 0;
   private readonly buildings = new Map<number, Building>();
   private readonly occupancy = new Map<number, number>();
   private readonly scanned: Uint8Array;
@@ -96,10 +112,43 @@ export class World {
     if (action !== 'launch' && !this.inventory.canPay(ROCKET[action].cost)) return 'insufficient-stock';
   }
 
+  population() {
+    return {
+      current: this.activePopulation,
+      peak: this.peakPopulation,
+      unlocked: MILESTONES.filter((threshold) => threshold <= this.peakPopulation),
+      next: MILESTONES.find((threshold) => threshold > this.peakPopulation),
+    };
+  }
+
+  upgradePreview(id: number) {
+    const building = this.buildings.get(id);
+    if (!building) return;
+    const next = nextUpgrade(building.type, building.level);
+    if (!next) return;
+    let issue: UpgradeIssue | undefined;
+    if (!building.complete || building.upgrade) issue = 'wrong-stage';
+    else if (!this.active(building)) issue = 'unclaimed';
+    else if (this.peakPopulation < next.requiredPopulation) issue = 'milestone-locked';
+    else if (!this.inventory.canPay(next.cost)) issue = 'insufficient-stock';
+    return {
+      ...next, issue,
+      currentCapacity: capacityAt(building.type, building.level),
+      nextCapacity: capacityAt(building.type, next.level),
+      currentRecipe: recipeAt(building.type, building.level),
+      nextRecipe: recipeAt(building.type, next.level),
+    };
+  }
+
   statistics() {
     return {
       tick: this.tick,
       buildingsCompleted: this.buildingsCompleted,
+      upgradesCompleted: this.upgradesCompleted,
+      population: this.activePopulation,
+      peakPopulation: this.peakPopulation,
+      hubs: this.connected.size,
+      buildings: this.buildings.size,
       claimedTiles: this.claims.reduce((total, claimed) => total + claimed, 0),
       produced: this.production.totals(),
       stock: this.stock(),
@@ -184,6 +233,24 @@ export class World {
 
     const building = this.buildings.get(command.id);
     if (!building) return { ok: false, issue: 'missing-building' };
+    if (command.type === 'upgrade') {
+      const preview = this.upgradePreview(building.id);
+      if (!preview || preview.level !== command.level) return { ok: false, issue: 'wrong-stage' };
+      if (preview.issue) return { ok: false, issue: preview.issue };
+      if (!this.inventory.pay(preview.cost)) return { ok: false, issue: 'insufficient-stock' };
+      this.buildings.set(building.id, {
+        ...building, upgrade: { target: preview.level, duration: preview.duration, remainingTicks: preview.duration },
+      });
+      this.stateRevision++;
+      return { ok: true, id: building.id };
+    }
+    if (command.type === 'cancelUpgrade') {
+      if (!building.upgrade) return { ok: false, issue: 'wrong-stage' };
+      this.refundPendingUpgrade(building);
+      this.buildings.set(building.id, { ...building, upgrade: undefined });
+      this.stateRevision++;
+      return { ok: true, id: building.id };
+    }
     if (command.type === 'pauseProduction') {
       if (!BUILDINGS[building.type].production) return { ok: false, issue: 'not-a-producer' };
       if (!building.complete) return { ok: false, issue: 'wrong-stage' };
@@ -204,8 +271,20 @@ export class World {
       this.occupancy.delete(tileIndex(this.map, tile));
     }
     const definition = BUILDINGS[building.type];
-    this.inventory.refund(definition.cost, building.complete ? definition.demolitionRefund : 1);
+    this.refundPendingUpgrade(building);
+    const invested = { ...definition.cost };
+    if (building.complete) {
+      for (const level of [1, 2] as const) {
+        if (level >= building.level) break;
+        const cost = nextUpgrade(building.type, level)!.cost;
+        for (const resource of RESOURCES) {
+          if (cost[resource]) invested[resource] = (invested[resource] ?? 0) + cost[resource];
+        }
+      }
+    }
+    this.inventory.refund(invested, building.complete ? definition.demolitionRefund : 1);
     if (building.complete && building.type === 'hub') this.updateClaims();
+    if (building.type === 'residence' || building.type === 'hub') this.refreshPopulation();
     this.stateRevision++;
     return { ok: true, id: building.id };
   }
@@ -239,7 +318,45 @@ export class World {
     }
     this.rocketStep();
     this.buildingsCompleted += completed.length;
-    if (completed.length > 0) this.stateRevision++;
+    const upgraded = this.stepUpgrades();
+    if (completed.length > 0 || upgraded) {
+      this.refreshPopulation();
+      this.stateRevision++;
+    }
+  }
+
+  private refundPendingUpgrade(building: Building): void {
+    if (building.upgrade) this.inventory.refund(nextUpgrade(building.type, building.level)!.cost, 1);
+  }
+
+  private stepUpgrades(): boolean {
+    let completed = false;
+    for (const building of this.buildings.values()) {
+      const upgrade = building.upgrade;
+      if (!upgrade || !this.active(building)) continue;
+      if (upgrade.remainingTicks > 1) {
+        this.buildings.set(building.id, {
+          ...building, upgrade: { ...upgrade, remainingTicks: upgrade.remainingTicks - 1 },
+        });
+      } else {
+        this.buildings.set(building.id, { ...building, level: upgrade.target, upgrade: undefined });
+        const recipe = recipeAt(building.type, upgrade.target);
+        if (recipe) this.production.replaceRecipe(building.id, recipe);
+        this.upgradesCompleted++;
+        completed = true;
+      }
+    }
+    return completed;
+  }
+
+  private refreshPopulation(): void {
+    let total = 0;
+    for (const building of this.buildings.values()) {
+      const capacity = capacityAt(building.type, building.level);
+      if (capacity && this.active(building)) total += capacity;
+    }
+    this.activePopulation = total;
+    this.peakPopulation = Math.max(total, this.peakPopulation);
   }
 
   private rocketStep(): void {
@@ -250,13 +367,13 @@ export class World {
 
   private readonly isProducerActive = (id: number): boolean => {
     const building = this.buildings.get(id);
-    return building !== undefined && this.active(building);
+    return building !== undefined && !building.upgrade && this.active(building);
   };
 
   private addBuilding(type: BuildingType, footprint: Footprint, original: boolean): Building {
     const id = this.nextId++;
     const building = {
-      id, type, footprint, original, complete: original,
+      id, type, footprint, original, complete: original, level: 1 as const,
       finishTick: original ? this.currentTick : this.currentTick + BUILDINGS[type].duration,
     };
     this.buildings.set(id, building);
@@ -275,7 +392,8 @@ export class World {
     const active = this.active(building);
     return {
       ...building, footprint: { ...building.footprint }, active,
-      production: this.production.status(building.id, active),
+      upgrade: building.upgrade && { ...building.upgrade },
+      production: this.production.status(building.id, active && !building.upgrade),
       remainingTicks: Math.max(0, building.finishTick - this.currentTick),
     };
   }

@@ -7,7 +7,7 @@ import raw from './buildings.json';
 
 export const BUILDING_TYPES = [
   'hub', 'scanner', 'terraformer', 'forestry', 'farm', 'ironMine',
-  'waterTower', 'siliconMine', 'blacksmith', 'factory', 'armory', 'spaceport',
+  'waterTower', 'siliconMine', 'blacksmith', 'factory', 'armory', 'spaceport', 'residence',
 ] as const;
 
 export type BuildingType = typeof BUILDING_TYPES[number];
@@ -61,7 +61,7 @@ function loadDefinition(value: unknown, kind: BuildingType): BuildingDefinition 
     duration: positiveInteger(entry.seconds, `${kind} duration`) * (1000 / TICK_MS),
     radius: infrastructure ? positiveInteger(entry.radius, `${kind} radius`) : undefined,
     cost: amounts(entry.cost, `${kind} cost`),
-    production: infrastructure || kind === 'spaceport' ? undefined : loadRecipe(entry.production, kind),
+    production: entry.production === undefined ? undefined : loadRecipe(entry.production, kind),
   });
 }
 

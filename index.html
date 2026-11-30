@@ -34,6 +34,7 @@
             </div>
           </details>
         </div>
+        <div id="population" class="population-bar" aria-label="Population and milestones"></div>
         <div id="build-options" role="group" aria-label="Build"></div>
         <output id="placement" aria-live="off"></output>
       </section>
@@ -54,6 +55,11 @@
             <progress id="construction-progress" aria-label="Construction progress" hidden></progress>
             <button id="production-action" type="button" hidden></button>
             <button id="building-action" type="button" hidden></button>
+          </div>
+          <div id="upgrade-controls" class="selection-details" hidden>
+            <span id="upgrade-description"></span>
+            <progress id="upgrade-progress" aria-label="Upgrade progress" hidden></progress>
+            <button id="upgrade-action" type="button"></button>
           </div>
           <output id="feedback" aria-live="polite"></output>
         </div>

@@ -1,4 +1,5 @@
 import { BUILDINGS, BUILDING_TYPES, type BuildingType } from '../data/buildings';
+import { UPGRADE_GROUPS } from '../data/progression';
 import { TICK_MS } from '../sim/clock';
 import type { Point } from '../sim/grid';
 import { RESOURCES, type Cost, type Resource, type Stock } from '../sim/inventory';
@@ -16,6 +17,7 @@ const ISSUE_TEXT: Record<PlacementIssue, string> = {
 };
 
 const BUILD_DESCRIPTION: Partial<Record<BuildingType, string>> = {
+  residence: 'Adds population on completion. Population milestones unlock upgrades.',
   spaceport: 'Build the Spaceport to assemble and launch the rocket.',
   hub: 'Claims and scans nearby tiles when connected to the original Hub.',
   scanner: 'Scans nearby tiles on completion, including unclaimed terrain.',
@@ -61,6 +63,11 @@ export class ColonyHud {
   private readonly placement = document.querySelector<HTMLOutputElement>('#placement')!;
   private readonly selection = document.querySelector<HTMLOutputElement>('#selection')!;
   private readonly progress = document.querySelector<HTMLProgressElement>('#construction-progress')!;
+  private readonly population = document.querySelector('#population')!;
+  private readonly upgradeControls = document.querySelector<HTMLElement>('#upgrade-controls')!;
+  private readonly upgradeDescription = document.querySelector('#upgrade-description')!;
+  private readonly upgradeProgress = document.querySelector<HTMLProgressElement>('#upgrade-progress')!;
+  private readonly upgradeAction = document.querySelector<HTMLButtonElement>('#upgrade-action')!;
   private readonly rates = document.querySelector('#production-rates')!;
   private readonly productionPanel = document.querySelector<HTMLDetailsElement>('.production-panel')!;
   private readonly productionAction = document.querySelector<HTMLButtonElement>('#production-action')!;
@@ -70,7 +77,7 @@ export class ColonyHud {
   private readonly buildButtons = new Map<BuildingType, HTMLButtonElement>();
 
   constructor(
-    onBuild: (type: BuildingType) => void, onRemove: () => void, onPause: () => void, world: () => World,
+    onBuild: (type: BuildingType) => void, onRemove: () => void, onPause: () => void, onUpgrade: () => void, world: () => World,
   ) {
     const toolbar = document.querySelector('#build-options')!;
     for (const type of BUILDING_TYPES) {
@@ -93,6 +100,7 @@ export class ColonyHud {
       this.buildButtons.set(type, button);
     }
     this.action.addEventListener('click', onRemove);
+    this.upgradeAction.addEventListener('click', onUpgrade);
     this.productionAction.addEventListener('click', onPause);
     this.productionPanel.addEventListener('toggle', () => this.showProduction(world()));
   }
@@ -105,6 +113,19 @@ export class ColonyHud {
       item.append(`${titleCase(resource)} `, value);
       return item;
     }));
+  }
+
+  showPopulation(world: World): void {
+    const { current, next, unlocked } = world.population();
+    const groups = UPGRADE_GROUPS.filter(({ available }) => available).flatMap(({ label, upgrades }) => {
+      const level = upgrades.filter(({ requiredPopulation }) => unlocked.includes(requiredPopulation)).at(-1)?.level;
+      return level ? [`${label} L${level}`] : [];
+    });
+    const count = document.createElement('strong');
+    count.textContent = `Population ${current}`;
+    const milestone = next === undefined ? 'All milestones reached' : `Next milestone ${next}`;
+    const levels = groups.length ? groups.join(' · ') : 'Upgrades unlock at 50 population';
+    this.population.replaceChildren(count, ` · ${milestone} · ${levels}`);
   }
 
   showProduction(world: World): void {
@@ -170,22 +191,65 @@ export class ColonyHud {
         let status = building.complete ? 'Inactive' : 'Under construction';
         if (building.active) status = building.original ? 'Original' : 'Active';
         if (building.production) status = PRODUCTION_LABEL[building.production.status];
-        details.push(`${BUILDINGS[building.type].name} (${status})`);
+        if (building.upgrade) status = building.active ? 'Upgrading' : 'Upgrade paused · outside territory';
+        details.push(`${BUILDINGS[building.type].name} (${status})`, `Level ${building.level}`);
       }
       this.selection.value = details.join(' · ');
     }
 
-    this.productionAction.hidden = !building?.production;
+    this.productionAction.hidden = !building?.production || !!building.upgrade;
     this.productionAction.textContent = building?.production?.paused ? 'Resume production' : 'Pause production';
     this.action.hidden = !building || building.original;
     this.action.textContent = building?.complete ? 'Demolish' : 'Cancel construction';
     this.progress.hidden = !building || building.complete;
     this.updateProgress(building);
+    this.showUpgrade(world, building);
   }
 
   showTick(tick: number, building?: BuildingView): void {
     this.tick.textContent = String(tick);
     this.updateProgress(building);
+    this.updateUpgradeProgress(building);
+  }
+
+  private showUpgrade(world: World, building?: BuildingView): void {
+    const upgrade = building?.upgrade;
+    const preview = building?.complete ? world.upgradePreview(building.id) : undefined;
+    this.upgradeControls.hidden = !upgrade && !preview;
+    this.upgradeProgress.hidden = !upgrade;
+    if (upgrade) {
+      this.upgradeDescription.textContent = `Upgrading to level ${upgrade.target}`;
+      this.upgradeAction.textContent = 'Cancel upgrade';
+      this.upgradeAction.disabled = false;
+      this.updateUpgradeProgress(building);
+      return;
+    }
+    if (!preview || !building) return;
+    this.upgradeAction.textContent = `Upgrade to level ${preview.level}`;
+    this.upgradeAction.disabled = preview.issue !== undefined;
+    const items = [
+      describeAmounts(preview.cost), `${ticksToSeconds(preview.duration)}s`,
+      `Population milestone ${preview.requiredPopulation}`,
+    ];
+    if (preview.nextCapacity) items.push(`Capacity ${preview.currentCapacity} → ${preview.nextCapacity}`);
+    if (preview.currentRecipe && preview.nextRecipe) {
+      const { batchesPerMinute, outputs } = preview.nextRecipe;
+      items.push(`${describeAmounts(outputs)} per batch · ${preview.currentRecipe.batchesPerMinute} → ${batchesPerMinute} batches/min`);
+    }
+    if (preview.issue === 'milestone-locked') items.push('Milestone locked');
+    if (preview.issue === 'insufficient-stock') items.push('Insufficient stock');
+    if (preview.issue === 'unclaimed') items.push('Outside territory');
+    this.upgradeDescription.textContent = items.join(' · ');
+  }
+
+  private updateUpgradeProgress(building?: BuildingView): void {
+    const upgrade = building?.upgrade;
+    if (!upgrade) return;
+    const remaining = `${ticksToSeconds(upgrade.remainingTicks).toFixed(1)} seconds remaining`;
+    this.upgradeProgress.max = upgrade.duration;
+    this.upgradeProgress.value = upgrade.duration - upgrade.remainingTicks;
+    this.upgradeProgress.setAttribute('aria-valuetext', remaining);
+    this.upgradeProgress.title = remaining;
   }
 
   private updateProgress(building?: BuildingView): void {

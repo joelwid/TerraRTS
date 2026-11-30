@@ -1,0 +1,55 @@
+{
+  "residenceCapacity": [10, 25, 50],
+  "upgradeSeconds": [20, 30],
+  "milestones": [50, 100, 200, 300],
+  "groups": {
+    "residences": {
+      "label": "Residences",
+      "buildings": ["residence"],
+      "requirements": [50, 200],
+      "costs": [
+        { "wood": 10, "tools": 15, "rations": 30, "water": 30 },
+        { "wood": 20, "tools": 25, "rations": 50, "water": 50 }
+      ]
+    },
+    "agriculture": {
+      "label": "Agriculture",
+      "buildings": ["forestry", "farm"],
+      "requirements": [50, 200],
+      "rates": [25, 40],
+      "costs": [
+        { "wood": 15, "tools": 20 },
+        { "iron": 20, "tools": 35, "chips": 10 }
+      ]
+    },
+    "extraction": {
+      "label": "Mining and water",
+      "buildings": ["ironMine", "waterTower", "siliconMine"],
+      "requirements": [100, 300],
+      "rates": [25, 40],
+      "costs": [
+        { "wood": 15, "tools": 20 },
+        { "iron": 20, "tools": 35, "chips": 10 }
+      ]
+    },
+    "refining": {
+      "label": "Refining",
+      "buildings": ["blacksmith", "factory", "armory", "barracks"],
+      "requirements": [100, 300],
+      "rates": [12, 20],
+      "costs": [
+        { "iron": 20, "tools": 20 },
+        { "iron": 30, "tools": 30, "chips": 10 }
+      ]
+    },
+    "defence": {
+      "label": "Defence",
+      "buildings": ["defenceTower"],
+      "requirements": [100, 300],
+      "costs": [
+        { "iron": 20, "tools": 15 },
+        { "iron": 30, "tools": 25, "chips": 10 }
+      ]
+    }
+  }
+}
