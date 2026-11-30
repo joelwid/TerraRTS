@@ -1,2 +1,11 @@
 # Agent instructions
-Read all docs before editing. Implement one milestone at a time from docs/ROADMAP.md. Latest explicit design decisions override proposals. Use TypeScript, Phaser 3, Vite and Vitest as proposed browser stack. Keep simulation independent of Phaser and data-driven. No backend, multiplayer, procedural maps, sprite animations or paid assets. Use original geometric placeholders. Keep each milestone runnable; add tests, run typecheck/tests/build, report actual results and unresolved issues. Update milestone status only when acceptance criteria pass. Document deviations and balance changes. Do not publish private source or deploy publicly without owner approval. Work on separate branches; integrate foundational interfaces before parallel dependent work.
+
+Read all project docs before editing. Latest explicit owner-approved design decisions override older proposals within their approved scope.
+
+## Work assignment
+
+For feature or bug tickets (F-NNN or B-NNN), follow [.agents/skills/terra-rts/SKILL.md](.agents/skills/terra-rts/SKILL.md) and [backlog/README.md](backlog/README.md). This applies even when the agent client does not support skill invocation syntax. Implement exactly one explicitly assigned Ready ticket, with dependencies completed, in the approved sequence. Do not autonomously select work. For explicitly assigned roadmap work, implement one milestone at a time from docs/ROADMAP.md.
+
+## Engineering constraints
+
+Use TypeScript, Phaser 3, Vite and Vitest as proposed browser stack. Keep simulation independent of Phaser and data-driven. No backend, multiplayer, procedural maps, sprite animations or paid assets. Use original geometric placeholders. Keep each milestone or ticket runnable; add tests, run typecheck/tests/build, report actual results and unresolved issues. Update milestone status only when acceptance criteria pass. For backlog tickets, keep ticket and index synchronized; mark Done only after owner acceptance and merge. Document deviations and balance changes. Do not publish private source or deploy publicly without owner approval. Work on separate branches; integrate foundational interfaces before parallel dependent work. Do not auto-merge pull requests.
