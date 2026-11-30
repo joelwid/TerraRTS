@@ -1,6 +1,6 @@
 # F-001 — Accelerate economic simulation
 
-- Status: In review
+- Status: Done
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
@@ -35,6 +35,7 @@ Read AGENTS.md and relevant docs. Owner-approved ticket behavior supersedes olde
 
 ## Verification and outcome
 
+- Owner playtest completed.
 - A completed Iron Mine produced 40 iron in two wall-clock minutes at 1× and one minute at 2×. Tests checked the pause boundary, recipe stock ratios, and equivalent movement and damage at equal simulation time.
 - `npm run typecheck`, `npm test` (97 tests), and `npm run build` passed. Vite reported the existing Phaser chunk-size warning.
 - `npm run benchmark -- /tmp/f001-results.json` completed all 11 strategy scenarios and the combat checks. The defended mine produced 60 iron in three minutes with one repair. [Benchmark comparison](../../docs/BALANCING.md#f-001-v02-benchmark)
