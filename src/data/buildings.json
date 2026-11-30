@@ -221,5 +221,17 @@
       "rations": 20,
       "water": 20
     }
+  },
+  "barracks": {
+    "name": "Barracks",
+    "width": 3,
+    "height": 3,
+    "seconds": 25,
+    "demolitionRefund": 0.75,
+    "cost": {
+      "wood": 25,
+      "iron": 20,
+      "tools": 15
+    }
   }
 }

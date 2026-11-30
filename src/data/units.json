@@ -1,0 +1,20 @@
+{
+  "recruitmentWorkPerTick": [2, 3, 4],
+  "units": {
+    "infantry": {
+      "name": "Infantry", "cost": { "rations": 10, "weapons": 5 },
+      "seconds": 10, "health": 100, "damage": 10, "interval": 1, "range": 3, "speed": 2,
+      "counters": "antiArmored"
+    },
+    "armored": {
+      "name": "Armored", "cost": { "rations": 5, "weapons": 15, "chips": 5 },
+      "seconds": 25, "health": 300, "damage": 25, "interval": 1.5, "range": 4, "speed": 1.2,
+      "counters": "infantry"
+    },
+    "antiArmored": {
+      "name": "Anti-armored", "cost": { "rations": 5, "weapons": 10, "chips": 10 },
+      "seconds": 20, "health": 140, "damage": 20, "interval": 2, "range": 6, "speed": 1.5,
+      "counters": "armored"
+    }
+  }
+}

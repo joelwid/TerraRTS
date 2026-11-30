@@ -24,6 +24,7 @@ export class MatchHud {
   private readonly menu = document.querySelector<HTMLDialogElement>('#menu')!;
   private readonly results = document.querySelector<HTMLDialogElement>('#results')!;
   private readonly start = document.querySelector<HTMLButtonElement>('#menu-start')!;
+  private readonly sandbox = document.querySelector<HTMLButtonElement>('#menu-debug')!;
   private readonly resume = document.querySelector<HTMLButtonElement>('#menu-continue')!;
   private readonly pause = document.querySelector<HTMLButtonElement>('#match-pause')!;
   private readonly normal = document.querySelector<HTMLButtonElement>('#speed-normal')!;
@@ -34,7 +35,7 @@ export class MatchHud {
   private readonly stages: HTMLElement[] = [];
   private started = false;
 
-  constructor(private readonly match: Match, onRestart: () => void, onRocket: (action: RocketAction) => void) {
+  constructor(private readonly match: Match, onRestart: (debug: boolean) => void, onRocket: (action: RocketAction) => void) {
     const list = document.querySelector('#rocket-requirements')!;
     const port = BUILDINGS.spaceport;
     const requirements = [
@@ -51,15 +52,16 @@ export class MatchHud {
       list.append(row);
       this.stages.push(row);
     }
-    const startMatch = () => {
+    const startMatch = (debug = false) => {
       this.started = true;
       this.menu.close();
       this.results.close();
-      onRestart();
+      onRestart(debug);
     };
-    this.start.addEventListener('click', startMatch);
+    this.start.addEventListener('click', () => startMatch());
+    this.sandbox.addEventListener('click', () => startMatch(true));
     this.resume.addEventListener('click', () => this.menu.close());
-    document.querySelector('#results-restart')!.addEventListener('click', startMatch);
+    document.querySelector('#results-restart')!.addEventListener('click', () => startMatch(this.match.world.debug));
     document.querySelector('#open-menu')!.addEventListener('click', () => this.openMenu());
     document.querySelector('#results-menu')!.addEventListener('click', () => {
       this.results.close();
@@ -129,13 +131,15 @@ export class MatchHud {
   }
 
   showResults(): void {
-    const { tick, buildingsCompleted, claimedTiles, upgradesCompleted, population, peakPopulation, hubs, buildings, stock, produced } = this.match.world.statistics();
+    const { tick, buildingsCompleted, claimedTiles, upgradesCompleted, population, peakPopulation, hubs, buildings, stock, produced, military } = this.match.world.statistics();
     const summary = document.querySelector('#results-match')!;
     summary.replaceChildren();
     for (const [label, value] of [
       ['Match time', time(tick)], ['Buildings completed', buildingsCompleted], ['Upgrades completed', upgradesCompleted],
       ['Population', population], ['Peak population', peakPopulation],
       ['Standing buildings', buildings], ['Connected Hubs', hubs], ['Claimed tiles', claimedTiles],
+      ['Units recruited', military.recruited], ['Enemies defeated', military.enemiesDefeated],
+      ['Units lost', military.unitsLost], ['Damage dealt', military.damageDealt],
     ]) {
       const term = document.createElement('dt');
       term.textContent = String(label);
@@ -159,6 +163,8 @@ export class MatchHud {
 
   private openMenu(): void {
     this.start.textContent = this.started ? 'Restart match' : 'Start match';
+    if (this.match.world.debug) this.start.textContent = 'Start peaceful match';
+    this.sandbox.textContent = this.match.world.debug ? 'Restart combat sandbox' : 'Combat sandbox';
     this.resume.hidden = !this.started || this.match.world.won;
     this.menu.showModal();
   }

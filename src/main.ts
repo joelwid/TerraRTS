@@ -3,13 +3,17 @@ import { BUILDINGS, type BuildingType } from './data/buildings';
 import frontier from './data/frontier.json';
 import { loadMap } from './data/map';
 import { addCameraControls, screenToWorld } from './input/camera';
-import { drawColony } from './render/colony';
+import { boxSelection, pickUnit } from './input/selection';
+import type { UnitType } from './data/units';
+import { drawDestinations, unitMarker } from './render/units';
+import { drawColony, drawObjects } from './render/colony';
 import { diamond, HALF_TILE_HEIGHT, HALF_TILE_WIDTH, pickTile, project } from './render/isometric';
 import { drawTerrain } from './render/terrain';
 import { Match } from './sim/match';
 import type { RocketAction } from './sim/rocket';
 import type { Footprint, Point } from './sim/grid';
 import { MatchHud } from './ui/match';
+import { MilitaryHud } from './ui/military';
 import { ColonyHud } from './ui/hud';
 import './style.css';
 
@@ -29,8 +33,14 @@ class FrontierScene extends Phaser.Scene {
   private readonly match = new Match(map);
   private matchHud!: MatchHud;
   private get world() { return this.match.world; }
-  private pan!: (deltaMs: number) => void;
+  private pan!: (deltaMs: number, allowWestKey?: boolean) => void;
   private hud!: ColonyHud;
+  private militaryHud!: MilitaryHud;
+  private destinations!: Phaser.GameObjects.Graphics;
+  private unitIds = new Set<number>();
+  private attackMove = false;
+  private dragStart?: Point;
+  private readonly dragBox = document.querySelector<HTMLElement>('#drag-box')!;
   private territory!: Phaser.GameObjects.Graphics;
   private objects!: Phaser.GameObjects.Graphics;
   private hover!: Phaser.GameObjects.Graphics;
@@ -54,20 +64,62 @@ class FrontierScene extends Phaser.Scene {
     this.territory = this.add.graphics().setDepth(-1);
     this.objects = this.add.graphics();
     this.selection = this.add.graphics().setDepth(1);
+    this.destinations = this.add.graphics().setDepth(-0.5);
     this.hover = this.add.graphics().setDepth(2);
     this.hud = new ColonyHud((type) => {
       this.plan = this.plan === type ? undefined : type;
+      this.unitIds.clear();
+      this.attackMove = false;
+      this.refreshSelection();
+      this.refreshUnits();
       this.hud.showFeedback();
       this.refreshHover();
     }, () => this.removeSelected(), () => this.toggleProduction(), () => this.manageUpgrade(), () => this.world);
-    this.matchHud = new MatchHud(this.match, () => this.restart(), (action) => this.rocketAction(action));
+    this.militaryHud = new MilitaryHud(
+      (type) => this.recruit(type), (id) => this.cancelRecruit(id), () => this.toggleAttackMove(),
+    );
+    this.input.mouse?.disableContextMenu();
+    this.matchHud = new MatchHud(this.match, (debug) => this.restart(debug), (action) => this.rocketAction(action));
     this.refreshWorld();
 
     this.input.on(Phaser.Input.Events.GAME_OVER, () => { this.pointerInside = true; });
     this.input.on(Phaser.Input.Events.GAME_OUT, () => { this.pointerInside = false; });
-    this.input.on(Phaser.Input.Events.POINTER_MOVE, () => { this.pointerInside = true; });
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => {
+      this.pointerInside = true;
+      this.updateDrag(pointer);
+    });
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-      if (this.matchHud.playing && pointer.leftButtonDown()) this.clickTile(pickTile(screenToWorld(camera, pointer), map));
+      if (!this.matchHud.playing) return;
+      if (pointer.rightButtonDown()) {
+        this.orderUnits(screenToWorld(camera, pointer));
+      } else if (pointer.leftButtonDown()) {
+        if (this.plan) this.clickTile(pickTile(screenToWorld(camera, pointer), map));
+        else if (this.attackMove) this.orderUnits(screenToWorld(camera, pointer));
+        else this.dragStart = { x: pointer.x, y: pointer.y };
+      }
+    });
+    this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+      const start = this.dragStart;
+      if (!start || pointer.button !== 0) return;
+      this.clearDrag();
+      if (!this.matchHud.playing) return;
+      const cursor = screenToWorld(camera, pointer);
+      const units = this.world.units();
+      if (Math.hypot(pointer.x - start.x, pointer.y - start.y) > 6) {
+        this.selectUnits(boxSelection(units, screenToWorld(camera, start), cursor, unitMarker));
+        return;
+      }
+      const unit = pickUnit(units, cursor, unitMarker);
+      if (unit?.owner === 'player') this.selectUnits([unit.id]);
+      else {
+        this.unitIds.clear();
+        this.clickTile(pickTile(cursor, map));
+        this.refreshUnits();
+      }
+    });
+    this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, () => this.clearDrag());
+    this.input.keyboard!.on('keydown-A', (event: KeyboardEvent) => {
+      if (this.matchHud.playing && !event.repeat && this.unitIds.size) this.toggleAttackMove();
     });
     this.input.keyboard!.on('keydown-SPACE', (event: KeyboardEvent) => {
       if (!event.repeat && (event.target === document.body || event.target === viewport)) {
@@ -76,12 +128,14 @@ class FrontierScene extends Phaser.Scene {
     });
     this.input.keyboard!.on('keydown-ESC', () => {
       if (!this.matchHud.playing) return;
-      if (this.plan) {
+      if (this.attackMove) {
+        this.attackMove = false;
+        this.refreshMilitaryHud();
+      } else if (this.plan) {
         this.plan = undefined;
         this.refreshHover();
       } else {
-        this.selected = undefined;
-        this.refreshSelection();
+        this.selectUnits([]);
       }
       this.hud.showFeedback();
     });
@@ -98,9 +152,12 @@ class FrontierScene extends Phaser.Scene {
     if (tick !== this.world.tick) {
       this.hud.showTick(this.world.tick, this.selectedBuilding());
       this.matchHud.showTick();
+      if (revision === this.world.revision && (this.world.units().length > 0 || this.unitsWerePresent)) this.refreshUnits();
+      this.refreshMilitaryHud();
+      if (this.plan) this.refreshHover();
     }
 
-    this.pan(deltaMs);
+    this.pan(deltaMs, this.unitIds.size === 0);
     const tile = this.pointerInside
       ? pickTile(screenToWorld(this.cameras.main, this.input.activePointer), map)
       : undefined;
@@ -110,13 +167,95 @@ class FrontierScene extends Phaser.Scene {
     }
   }
 
+  private unitsWerePresent = false;
+
+  private updateDrag(pointer: Point) {
+    const start = this.dragStart;
+    if (!start || Math.hypot(pointer.x - start.x, pointer.y - start.y) <= 6) return;
+    this.dragBox.hidden = false;
+    Object.assign(this.dragBox.style, {
+      left: `${Math.min(start.x, pointer.x)}px`,
+      top: `${Math.min(start.y, pointer.y)}px`,
+      width: `${Math.abs(start.x - pointer.x)}px`,
+      height: `${Math.abs(start.y - pointer.y)}px`,
+    });
+  }
+
+  private clearDrag() {
+    this.dragStart = undefined;
+    this.dragBox.hidden = true;
+  }
+
+  private selectUnits(ids: readonly number[]) {
+    this.unitIds = new Set(ids);
+    this.selected = undefined;
+    this.attackMove = false;
+    this.hud.showFeedback();
+    this.refreshSelection();
+    this.refreshUnits();
+  }
+
+  private toggleAttackMove() {
+    if (!this.unitIds.size) return;
+    this.attackMove = !this.attackMove;
+    this.refreshMilitaryHud();
+    this.hud.showFeedback(this.attackMove ? 'Choose an attack-move destination.' : '');
+  }
+
+  private orderUnits(cursor: Point) {
+    if (this.plan || !this.unitIds.size) return;
+    const unit = pickUnit(this.world.units(), cursor, unitMarker);
+    const tile = pickTile(cursor, map);
+    if (!tile) return;
+    const order = this.attackMove ? { type: 'attackMove', tile } as const
+      : unit && unit.owner !== 'player' ? { type: 'attack', target: unit.id } as const
+      : { type: 'move', tile } as const;
+    const result = this.world.execute({ type: 'orderUnits', ids: [...this.unitIds], order });
+    this.attackMove = false;
+    this.hud.showFeedback(result.ok ? '' : 'No selected unit could reach that destination.');
+    this.refreshUnits();
+    this.refreshMilitaryHud();
+  }
+
+  private recruit(type: UnitType) {
+    const building = this.selectedBuilding();
+    if (!building) return;
+    if (this.world.execute({ type: 'recruit', id: building.id, unit: type }).ok) this.refreshEconomy();
+  }
+
+  private cancelRecruit(id: number) {
+    const building = this.selectedBuilding();
+    if (!building) return;
+    if (this.world.execute({ type: 'cancelRecruit', id: building.id, recruit: id }).ok) this.refreshEconomy();
+  }
+
+  private refreshMilitaryHud() {
+    const selected = this.world.units().filter(({ id }) => this.unitIds.has(id));
+    this.militaryHud.show(this.world, this.selectedBuilding(), selected, this.attackMove);
+  }
+
+  private refreshUnits() {
+    const units = this.world.units();
+    this.unitsWerePresent = units.length > 0;
+    const alive = new Set(units.map(({ id }) => id));
+    for (const id of this.unitIds) if (!alive.has(id)) this.unitIds.delete(id);
+    if (!this.unitIds.size) this.attackMove = false;
+    this.destinations.clear();
+    drawDestinations(this.destinations, units, this.unitIds);
+    drawObjects(this.objects, map, this.world, units, this.unitIds);
+  }
+
   private centerCamera() {
     const start = project({ x: map.start.x + map.start.width / 2, y: map.start.y + map.start.height / 2 });
     this.cameras.main.setZoom(1).centerOn(start.x, start.y);
   }
 
-  private restart() {
-    this.match.restart();
+  private restart(debug: boolean) {
+    this.match.restart(debug);
+    this.unitIds.clear();
+    this.attackMove = false;
+    this.clearDrag();
+    document.querySelector('#map-name')!.textContent = debug ? map.name + ' · Combat sandbox' : map.name;
     this.selected = undefined;
     this.hovered = undefined;
     this.plan = undefined;
@@ -186,7 +325,8 @@ class FrontierScene extends Phaser.Scene {
   }
 
   private refreshWorld() {
-    drawColony(this.territory, this.objects, map, this.world);
+    drawColony(this.territory, map, this.world);
+    this.refreshUnits();
     this.refreshEconomy();
   }
 
@@ -204,6 +344,7 @@ class FrontierScene extends Phaser.Scene {
     const footprint = building?.footprint ?? (this.selected && { ...this.selected, width: 1, height: 1 });
     outline(this.selection, footprint, 0xffc674);
     this.hud.showSelection(this.world, this.selected);
+    this.refreshMilitaryHud();
   }
 
   private refreshHover() {

@@ -4,7 +4,7 @@
 3. Economy: exact 2x2 deposits, five raw producers, three refiners, shortage handling, manual pause, resource and production HUD. Gate: sustainable basic economy, no negative stocks. **Complete.** See [Basic economy and verification](ECONOMY.md#milestone-3-basic-economy).
 4. First economic playable: spaceport stages, rocket tracker, victory, menu/restart, pause/speed, timer/results. Gate: complete peaceful browser playthrough from fresh match. **Complete.** See [Peaceful playthrough and balance comparison](PLAYTHROUGH.md).
 5. Vertical growth: residences, milestones, upgrades, level sprites, cost/benefit preview. Gate: compact upgraded and low-pop expansion routes both viable. **Complete.** See [Vertical growth and economic routes](VERTICAL.md).
-6. Military: barracks, queue, three units, selection, pathfinding, movement, targeting, counters, damage/death. Gate: debug combat and movement tests.
+6. Military: barracks, queue, three units, selection, pathfinding, movement, targeting, counters, damage/death. Gate: debug combat and movement tests. **Complete.** See [Military implementation and trials](MILITARY.md#milestone-6-implementation).
 7. Aliens: nests, local AI, respawn/leash, rewards, towers, building destruction/repair, claim loss, defeat, threat warnings. Gate: peaceful avoidance, defense and nest clearing work.
 8. Balance/usability: headless build-order simulator, fixed map tuning, all strategy tests, minimap/overlays, tooltips, performance, browser build. Gate: complete v0.1 acceptance in TESTING.md.
 

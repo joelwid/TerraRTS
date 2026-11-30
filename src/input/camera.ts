@@ -54,8 +54,8 @@ export function addCameraControls(scene: Phaser.Scene, bounds: Phaser.Geom.Recta
     constrain();
   });
 
-  return (deltaMs: number) => {
-    const x = Number(arrows.right.isDown || D.isDown) - Number(arrows.left.isDown || A.isDown);
+  return (deltaMs: number, allowWestKey = true) => {
+    const x = Number(arrows.right.isDown || D.isDown) - Number(arrows.left.isDown || (allowWestKey && A.isDown));
     const y = Number(arrows.down.isDown || S.isDown) - Number(arrows.up.isDown || W.isDown);
     if (x === 0 && y === 0) return;
 

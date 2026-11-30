@@ -1,11 +1,13 @@
 import { BUILDINGS, BUILDING_TYPES, type BuildingType } from '../data/buildings';
 import { UPGRADE_GROUPS } from '../data/progression';
+import { recruitmentRate } from '../data/units';
 import { TICK_MS } from '../sim/clock';
 import type { Point } from '../sim/grid';
 import { RESOURCES, type Cost, type Resource, type Stock } from '../sim/inventory';
 import type { BuildingView, PlacementIssue, World } from '../sim/world';
 
 const ISSUE_TEXT: Record<PlacementIssue, string> = {
+  'units-in-footprint': 'Move units off the footprint before building.',
   'spaceport-exists': 'The colony already has a Spaceport or a Spaceport site.',
   'outside-map': 'The footprint extends beyond the map.',
   unbuildable: 'The footprint crosses unbuildable terrain.',
@@ -17,6 +19,7 @@ const ISSUE_TEXT: Record<PlacementIssue, string> = {
 };
 
 const BUILD_DESCRIPTION: Partial<Record<BuildingType, string>> = {
+  barracks: 'Recruit infantry, armored, and anti-armored units.',
   residence: 'Adds population on completion. Population milestones unlock upgrades.',
   spaceport: 'Build the Spaceport to assemble and launch the rocket.',
   hub: 'Claims and scans nearby tiles when connected to the original Hub.',
@@ -231,6 +234,9 @@ export class ColonyHud {
       describeAmounts(preview.cost), `${ticksToSeconds(preview.duration)}s`,
       `Population milestone ${preview.requiredPopulation}`,
     ];
+    if (building.type === 'barracks') {
+      items.push(`Recruitment ${recruitmentRate(building.level) / 2}× → ${recruitmentRate(preview.level) / 2}×`);
+    }
     if (preview.nextCapacity) items.push(`Capacity ${preview.currentCapacity} → ${preview.nextCapacity}`);
     if (preview.currentRecipe && preview.nextRecipe) {
       const { batchesPerMinute, outputs } = preview.nextRecipe;
