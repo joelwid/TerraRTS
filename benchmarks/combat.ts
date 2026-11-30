@@ -1,5 +1,6 @@
 import { UNITS, type UnitType } from '../src/data/units';
 import { Military } from '../src/sim/military';
+import { AlienNests } from '../src/sim/nests';
 import { RESOURCES, STARTING_STOCK, type Resource } from '../src/sim/inventory';
 import { World, type Command } from '../src/sim/world';
 import { frontierMap } from './economic-run';
@@ -43,6 +44,33 @@ export function compareArmies() {
     }
   }
   return results;
+}
+
+export function compareNests() {
+  return frontierMap.nestSites.map((definition) => {
+    // Use a common approach to isolate the effect of the authored garrison.
+    const site = { ...definition, x: 23, y: 12 };
+    const field = { width: 40, height: 30 };
+    const military = new Military(field, ({ x, y }) =>
+      x >= 0 && y >= 0 && x < field.width && y < field.height &&
+      (x < site.x || x >= site.x + site.width || y < site.y || y >= site.y + site.height));
+    const nests = new AlienNests([site], military);
+    const types = ['armored', 'antiArmored', 'infantry'] as const;
+    nests.step(0);
+    const army = types.map((type, index) => military.add(type, 'player', { x: 16, y: 12 + index })!);
+    military.issue(army, { type: 'attackMove', tile: { x: 24, y: 12 } }, 0, 0, nests.targets());
+    let tick = 0;
+    while (tick < 900 && army.some((id) => military.has(id)) && nests.targets().length) {
+      const { structureDamage } = military.step(++tick, 0, nests.targets());
+      for (const [id, damage] of structureDamage) nests.damage(id, damage);
+      nests.step(tick);
+    }
+    return {
+      size: site.size, defenders: site.defenders, tick, cleared: !nests.targets().length, cost: armyCost(types),
+      losses: armyCost(types.filter((_, index) => !military.has(army[index]!))),
+      nestHealth: nests.views()[0]?.health ?? 0,
+    };
+  });
 }
 
 export function stressBattle() {

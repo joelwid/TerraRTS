@@ -86,7 +86,7 @@
       "pathSearches": 28329,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         }
       ]
@@ -206,11 +206,11 @@
       "pathSearches": 46599,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         },
         {
-          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "goal": "Forestry upgrade · marginal wood",
           "ticks": 896
         }
       ]
@@ -303,7 +303,7 @@
       "pathSearches": 44247,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         }
       ]
@@ -394,15 +394,15 @@
       "pathSearches": 44562,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         },
         {
-          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "goal": "Forestry upgrade · marginal wood",
           "ticks": 896
         },
         {
-          "goal": "Iron mine upgrade \u00b7 marginal iron equivalent of tools",
+          "goal": "Iron mine upgrade · marginal iron equivalent of tools",
           "ticks": 1112
         }
       ]
@@ -467,11 +467,11 @@
       "pathSearches": 36708,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         },
         {
-          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "goal": "Forestry upgrade · marginal wood",
           "ticks": 896
         }
       ]
@@ -566,11 +566,11 @@
       "pathSearches": 38444,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         },
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         }
       ]
@@ -638,11 +638,11 @@
       "pathSearches": 32347,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         },
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         }
       ]
@@ -733,15 +733,15 @@
       "pathSearches": 44562,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         },
         {
-          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "goal": "Forestry upgrade · marginal wood",
           "ticks": 896
         },
         {
-          "goal": "Iron mine upgrade \u00b7 marginal iron equivalent of tools",
+          "goal": "Iron mine upgrade · marginal iron equivalent of tools",
           "ticks": 1112
         }
       ]
@@ -804,7 +804,7 @@
       "pathSearches": 28770,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         }
       ]
@@ -872,7 +872,7 @@
       "pathSearches": 28917,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         }
       ]
@@ -935,7 +935,7 @@
       "pathSearches": 30702,
       "paybacks": [
         {
-          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "goal": "Second iron mine · iron equivalent of construction tools",
           "ticks": 500
         }
       ]
@@ -1252,5 +1252,78 @@
       "p99": 46.16196900000068,
       "max": 177.47629400000005
     }
-  }
+  },
+  "nests": [
+    {
+      "size": "small",
+      "defenders": [
+        "infantry",
+        "infantry",
+        "infantry"
+      ],
+      "tick": 168,
+      "cleared": true,
+      "cost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "losses": {},
+      "nestHealth": 0
+    },
+    {
+      "size": "medium",
+      "defenders": [
+        "infantry",
+        "infantry",
+        "infantry",
+        "armored",
+        "armored",
+        "antiArmored"
+      ],
+      "tick": 333,
+      "cleared": false,
+      "cost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "nestHealth": 405
+    },
+    {
+      "size": "large",
+      "defenders": [
+        "infantry",
+        "infantry",
+        "infantry",
+        "infantry",
+        "infantry",
+        "armored",
+        "armored",
+        "armored",
+        "armored",
+        "antiArmored",
+        "antiArmored",
+        "antiArmored"
+      ],
+      "tick": 186,
+      "cleared": false,
+      "cost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "nestHealth": 1000
+    }
+  ]
 }
