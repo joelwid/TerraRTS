@@ -1,6 +1,6 @@
 import { UNITS, UNIT_TYPES, type UnitType } from '../data/units';
 import { TICK_MS } from './clock';
-import { contains, footprintTiles, type Footprint, type Point, type Size } from './grid';
+import { contains, footprintTiles, tileIndex, type Footprint, type Point, type Size } from './grid';
 import { cellAt, centerOf, distance, equalCell, findPath, type Walkable } from './navigation';
 
 export type UnitOrder =
@@ -78,6 +78,9 @@ export class Military {
   private destroyed = 0;
   private lost = 0;
   private damage = 0;
+  private searchCount = 0;
+
+  get pathSearches() { return this.searchCount; }
   private readonly towerReady = new Map<number, number>();
 
   constructor(private readonly size: Size, private readonly walkable: Walkable) {}
@@ -166,6 +169,7 @@ export class Military {
         if (reserved.some((used) => equalCell(tile, used))) return false;
         if (Array.from(this.units.values()).some((other) =>
           !groupIds.has(other.id) && equalCell(cellAt(other.position), tile))) return false;
+        this.searchCount++;
         const path = findPath(this.size, cellAt(unit.position), centerOf(tile), this.walkable);
         if (!path) return false;
         this.setPath(unit, path, this.key(revision, tile, 0), tick);
@@ -342,8 +346,11 @@ export class Military {
   private travel(unit: Unit, goal: Point, range: number, revision: number, tick: number): boolean {
     const key = this.key(revision, cellAt(goal), range);
     if (unit.pathKey !== key || (!unit.path.length && tick - unit.lastPlan >= REPLAN_TICKS)) {
-      const passable = (tile: Point) => this.walkable(tile) && !this.occupied(tile) &&
+      // Unit positions are fixed for one path search. Index them once before A* explores cells.
+      const occupied = new Set([...this.units.values()].map(({ position }) => tileIndex(this.size, cellAt(position))));
+      const passable = (tile: Point) => this.walkable(tile) && !occupied.has(tileIndex(this.size, tile)) &&
         (!unit.guard || distance(unit.guard.center, centerOf(tile)) <= unit.guard.leash);
+      this.searchCount++;
       const path = findPath(this.size, cellAt(unit.position), goal, passable, range);
       this.setPath(unit, path ?? [], key, tick);
     }

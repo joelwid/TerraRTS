@@ -88,6 +88,18 @@ export class ColonyHud {
     onBuild: (type: BuildingType) => void, onRemove: () => void, onPause: () => void, onUpgrade: () => void, onRepair: () => void, world: () => World,
   ) {
     const toolbar = document.querySelector('#build-options')!;
+    const category = document.querySelector<HTMLSelectElement>('#build-category')!;
+    const groups: Record<BuildingType, string> = {
+      hub: 'territory', scanner: 'territory', terraformer: 'territory',
+      forestry: 'raw', farm: 'raw', ironMine: 'raw', waterTower: 'raw', siliconMine: 'raw',
+      residence: 'economy', blacksmith: 'economy', factory: 'economy', armory: 'military',
+      barracks: 'military', defenceTower: 'military', spaceport: 'rocket',
+    };
+    category.addEventListener('change', () => {
+      for (const [type, button] of this.buildButtons) {
+        button.hidden = category.value !== 'all' && category.value !== groups[type];
+      }
+    });
     for (const type of BUILDING_TYPES) {
       const def = BUILDINGS[type];
       const button = document.createElement('button');
