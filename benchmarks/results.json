@@ -1,0 +1,1256 @@
+{
+  "baselineCommit": "ce7c64c",
+  "baseline": {
+    "horizontal": {
+      "tick": 16830,
+      "repairs": 0
+    },
+    "compact": {
+      "tick": 16940,
+      "repairs": 0
+    },
+    "mixed": {
+      "tick": 17720,
+      "repairs": 0
+    },
+    "optimized": {
+      "tick": 10770,
+      "repairs": 0
+    },
+    "military": {
+      "tick": 15431,
+      "repairs": 0
+    },
+    "contested": {
+      "tick": 12660,
+      "extraction": 30,
+      "repairs": 1
+    }
+  },
+  "strategies": [
+    {
+      "scenario": "A Economic rush",
+      "strategy": "optimized",
+      "outcome": "victory",
+      "tick": 10770,
+      "population": 0,
+      "milestones": [],
+      "claimedTiles": 289,
+      "hubs": 2,
+      "buildings": 17,
+      "upgrades": 0,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 1290,
+          "end": 2490,
+          "ticks": 1200
+        },
+        {
+          "start": 5180,
+          "end": 5890,
+          "ticks": 710
+        },
+        {
+          "start": 5890,
+          "end": 7090,
+          "ticks": 1200
+        },
+        {
+          "start": 7090,
+          "end": 7690,
+          "ticks": 600
+        },
+        {
+          "start": 7690,
+          "end": 8890,
+          "ticks": 1200
+        },
+        {
+          "start": 8970,
+          "end": 9690,
+          "ticks": 720
+        }
+      ],
+      "pathSearches": 28329,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        }
+      ]
+    },
+    {
+      "scenario": "B Mixed development",
+      "strategy": "mixed",
+      "outcome": "victory",
+      "tick": 17720,
+      "population": 50,
+      "milestones": [
+        50
+      ],
+      "claimedTiles": 381,
+      "hubs": 3,
+      "buildings": 24,
+      "upgrades": 1,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 1210,
+          "end": 3010,
+          "ticks": 1800
+        },
+        {
+          "start": 3370,
+          "end": 5170,
+          "ticks": 1800
+        },
+        {
+          "start": 5170,
+          "end": 6560,
+          "ticks": 1390
+        },
+        {
+          "start": 7100,
+          "end": 7700,
+          "ticks": 600
+        },
+        {
+          "start": 7700,
+          "end": 8300,
+          "ticks": 600
+        },
+        {
+          "start": 8300,
+          "end": 8900,
+          "ticks": 600
+        },
+        {
+          "start": 8900,
+          "end": 9500,
+          "ticks": 600
+        },
+        {
+          "start": 9500,
+          "end": 10100,
+          "ticks": 600
+        },
+        {
+          "start": 10100,
+          "end": 11300,
+          "ticks": 1200
+        },
+        {
+          "start": 11300,
+          "end": 11900,
+          "ticks": 600
+        },
+        {
+          "start": 11900,
+          "end": 12500,
+          "ticks": 600
+        },
+        {
+          "start": 12500,
+          "end": 13100,
+          "ticks": 600
+        },
+        {
+          "start": 13100,
+          "end": 13710,
+          "ticks": 610
+        },
+        {
+          "start": 13710,
+          "end": 14660,
+          "ticks": 950
+        },
+        {
+          "start": 14660,
+          "end": 15260,
+          "ticks": 600
+        },
+        {
+          "start": 15260,
+          "end": 16460,
+          "ticks": 1200
+        },
+        {
+          "start": 16460,
+          "end": 17300,
+          "ticks": 840
+        }
+      ],
+      "pathSearches": 46599,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        },
+        {
+          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "ticks": 896
+        }
+      ]
+    },
+    {
+      "scenario": "C Horizontal expansion",
+      "strategy": "horizontal",
+      "outcome": "victory",
+      "tick": 16830,
+      "population": 0,
+      "milestones": [],
+      "claimedTiles": 479,
+      "hubs": 4,
+      "buildings": 18,
+      "upgrades": 0,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "iron",
+        "tools"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 370,
+          "end": 1890,
+          "ticks": 1520
+        },
+        {
+          "start": 2600,
+          "end": 4400,
+          "ticks": 1800
+        },
+        {
+          "start": 4400,
+          "end": 5900,
+          "ticks": 1500
+        },
+        {
+          "start": 6550,
+          "end": 8350,
+          "ticks": 1800
+        },
+        {
+          "start": 8350,
+          "end": 8950,
+          "ticks": 600
+        },
+        {
+          "start": 8950,
+          "end": 9550,
+          "ticks": 600
+        },
+        {
+          "start": 9550,
+          "end": 10150,
+          "ticks": 600
+        },
+        {
+          "start": 10760,
+          "end": 11870,
+          "ticks": 1110
+        },
+        {
+          "start": 12200,
+          "end": 12800,
+          "ticks": 600
+        },
+        {
+          "start": 12800,
+          "end": 14000,
+          "ticks": 1200
+        },
+        {
+          "start": 14000,
+          "end": 14600,
+          "ticks": 600
+        },
+        {
+          "start": 15030,
+          "end": 15920,
+          "ticks": 890
+        }
+      ],
+      "pathSearches": 44247,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        }
+      ]
+    },
+    {
+      "scenario": "D Compact vertical",
+      "strategy": "compact",
+      "outcome": "victory",
+      "tick": 16940,
+      "population": 110,
+      "milestones": [
+        50,
+        100
+      ],
+      "claimedTiles": 289,
+      "hubs": 2,
+      "buildings": 24,
+      "upgrades": 8,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "chips"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 5500,
+          "end": 6340,
+          "ticks": 840
+        },
+        {
+          "start": 6340,
+          "end": 7060,
+          "ticks": 720
+        },
+        {
+          "start": 7060,
+          "end": 7660,
+          "ticks": 600
+        },
+        {
+          "start": 7660,
+          "end": 8260,
+          "ticks": 600
+        },
+        {
+          "start": 8260,
+          "end": 8860,
+          "ticks": 600
+        },
+        {
+          "start": 8860,
+          "end": 9460,
+          "ticks": 600
+        },
+        {
+          "start": 9460,
+          "end": 10300,
+          "ticks": 840
+        },
+        {
+          "start": 10300,
+          "end": 11500,
+          "ticks": 1200
+        },
+        {
+          "start": 14140,
+          "end": 14740,
+          "ticks": 600
+        },
+        {
+          "start": 14740,
+          "end": 15340,
+          "ticks": 600
+        },
+        {
+          "start": 15740,
+          "end": 16340,
+          "ticks": 600
+        }
+      ],
+      "pathSearches": 44562,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        },
+        {
+          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "ticks": 896
+        },
+        {
+          "goal": "Iron mine upgrade \u00b7 marginal iron equivalent of tools",
+          "ticks": 1112
+        }
+      ]
+    },
+    {
+      "scenario": "E Optimized vertical",
+      "strategy": "vertical",
+      "outcome": "victory",
+      "tick": 13940,
+      "population": 50,
+      "milestones": [
+        50
+      ],
+      "claimedTiles": 289,
+      "hubs": 2,
+      "buildings": 25,
+      "upgrades": 1,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 5500,
+          "end": 6340,
+          "ticks": 840
+        },
+        {
+          "start": 6340,
+          "end": 7540,
+          "ticks": 1200
+        },
+        {
+          "start": 8990,
+          "end": 9590,
+          "ticks": 600
+        },
+        {
+          "start": 10270,
+          "end": 10870,
+          "ticks": 600
+        },
+        {
+          "start": 10870,
+          "end": 12070,
+          "ticks": 1200
+        },
+        {
+          "start": 12180,
+          "end": 12840,
+          "ticks": 660
+        }
+      ],
+      "pathSearches": 36708,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        },
+        {
+          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "ticks": 896
+        }
+      ]
+    },
+    {
+      "scenario": "F Military expansion",
+      "strategy": "military",
+      "outcome": "victory",
+      "tick": 15431,
+      "population": 0,
+      "milestones": [],
+      "claimedTiles": 468,
+      "hubs": 4,
+      "buildings": 22,
+      "upgrades": 0,
+      "spent": {
+        "military": {
+          "wood": 40,
+          "iron": 35,
+          "tools": 25,
+          "rations": 5,
+          "chips": 5,
+          "weapons": 15
+        },
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {
+        "iron": 20,
+        "rations": 30
+      },
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron",
+        "weapons",
+        "chips"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 1290,
+          "end": 2490,
+          "ticks": 1200
+        },
+        {
+          "start": 4820,
+          "end": 6020,
+          "ticks": 1200
+        },
+        {
+          "start": 7140,
+          "end": 7740,
+          "ticks": 600
+        },
+        {
+          "start": 8430,
+          "end": 9140,
+          "ticks": 710
+        },
+        {
+          "start": 9891,
+          "end": 10731,
+          "ticks": 840
+        },
+        {
+          "start": 11031,
+          "end": 11831,
+          "ticks": 800
+        },
+        {
+          "start": 12431,
+          "end": 13031,
+          "ticks": 600
+        },
+        {
+          "start": 13031,
+          "end": 13631,
+          "ticks": 600
+        },
+        {
+          "start": 13631,
+          "end": 14231,
+          "ticks": 600
+        },
+        {
+          "start": 14231,
+          "end": 14831,
+          "ticks": 600
+        }
+      ],
+      "pathSearches": 38444,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        },
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        }
+      ]
+    },
+    {
+      "scenario": "G Defended extraction",
+      "strategy": "contested",
+      "outcome": "checkpoint",
+      "tick": 12660,
+      "population": 0,
+      "milestones": [],
+      "claimedTiles": 468,
+      "hubs": 4,
+      "buildings": 22,
+      "upgrades": 0,
+      "spent": {
+        "military": {},
+        "defence": {
+          "wood": 20,
+          "iron": 55,
+          "tools": 33
+        }
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 1290,
+          "end": 2490,
+          "ticks": 1200
+        },
+        {
+          "start": 4820,
+          "end": 6020,
+          "ticks": 1200
+        },
+        {
+          "start": 6790,
+          "end": 7990,
+          "ticks": 1200
+        },
+        {
+          "start": 8650,
+          "end": 9250,
+          "ticks": 600
+        },
+        {
+          "start": 9250,
+          "end": 9850,
+          "ticks": 600
+        },
+        {
+          "start": 10660,
+          "end": 11923,
+          "ticks": 1263
+        }
+      ],
+      "extraction": 30,
+      "pathSearches": 32347,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        },
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        }
+      ]
+    },
+    {
+      "scenario": "H Peaceful victory",
+      "strategy": "compact",
+      "outcome": "victory",
+      "tick": 16940,
+      "population": 110,
+      "milestones": [
+        50,
+        100
+      ],
+      "claimedTiles": 289,
+      "hubs": 2,
+      "buildings": 24,
+      "upgrades": 8,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "chips"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 5500,
+          "end": 6340,
+          "ticks": 840
+        },
+        {
+          "start": 6340,
+          "end": 7060,
+          "ticks": 720
+        },
+        {
+          "start": 7060,
+          "end": 7660,
+          "ticks": 600
+        },
+        {
+          "start": 7660,
+          "end": 8260,
+          "ticks": 600
+        },
+        {
+          "start": 8260,
+          "end": 8860,
+          "ticks": 600
+        },
+        {
+          "start": 8860,
+          "end": 9460,
+          "ticks": 600
+        },
+        {
+          "start": 9460,
+          "end": 10300,
+          "ticks": 840
+        },
+        {
+          "start": 10300,
+          "end": 11500,
+          "ticks": 1200
+        },
+        {
+          "start": 14140,
+          "end": 14740,
+          "ticks": 600
+        },
+        {
+          "start": 14740,
+          "end": 15340,
+          "ticks": 600
+        },
+        {
+          "start": 15740,
+          "end": 16340,
+          "ticks": 600
+        }
+      ],
+      "pathSearches": 44562,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        },
+        {
+          "goal": "Forestry upgrade \u00b7 marginal wood",
+          "ticks": 896
+        },
+        {
+          "goal": "Iron mine upgrade \u00b7 marginal iron equivalent of tools",
+          "ticks": 1112
+        }
+      ]
+    },
+    {
+      "scenario": "I Poor opening recovery",
+      "strategy": "poor-opening",
+      "outcome": "victory",
+      "tick": 10940,
+      "population": 0,
+      "milestones": [],
+      "claimedTiles": 289,
+      "hubs": 2,
+      "buildings": 17,
+      "upgrades": 0,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 1460,
+          "end": 2660,
+          "ticks": 1200
+        },
+        {
+          "start": 5350,
+          "end": 5960,
+          "ticks": 610
+        },
+        {
+          "start": 5960,
+          "end": 7260,
+          "ticks": 1300
+        },
+        {
+          "start": 7260,
+          "end": 7860,
+          "ticks": 600
+        },
+        {
+          "start": 7860,
+          "end": 9060,
+          "ticks": 1200
+        },
+        {
+          "start": 9140,
+          "end": 9860,
+          "ticks": 720
+        }
+      ],
+      "pathSearches": 28770,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        }
+      ]
+    },
+    {
+      "scenario": "J Shortage recovery",
+      "strategy": "shortage",
+      "outcome": "victory",
+      "tick": 11000,
+      "population": 0,
+      "milestones": [],
+      "claimedTiles": 289,
+      "hubs": 2,
+      "buildings": 17,
+      "upgrades": 0,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 570,
+          "end": 1170,
+          "ticks": 600
+        },
+        {
+          "start": 1290,
+          "end": 2600,
+          "ticks": 1310
+        },
+        {
+          "start": 5180,
+          "end": 5790,
+          "ticks": 610
+        },
+        {
+          "start": 5790,
+          "end": 7090,
+          "ticks": 1300
+        },
+        {
+          "start": 7090,
+          "end": 7690,
+          "ticks": 600
+        },
+        {
+          "start": 7690,
+          "end": 8890,
+          "ticks": 1200
+        },
+        {
+          "start": 9200,
+          "end": 9920,
+          "ticks": 720
+        }
+      ],
+      "pathSearches": 28917,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        }
+      ]
+    },
+    {
+      "scenario": "K Territory recovery",
+      "strategy": "reclaim",
+      "outcome": "victory",
+      "tick": 11670,
+      "population": 0,
+      "milestones": [],
+      "claimedTiles": 289,
+      "hubs": 2,
+      "buildings": 17,
+      "upgrades": 0,
+      "spent": {
+        "military": {},
+        "defence": {}
+      },
+      "unitsLost": 0,
+      "buildingsLost": 0,
+      "rewards": {},
+      "bottlenecks": [
+        "wood",
+        "tools",
+        "iron"
+      ],
+      "idleCommandGaps": [
+        {
+          "start": 1290,
+          "end": 2490,
+          "ticks": 1200
+        },
+        {
+          "start": 6080,
+          "end": 6790,
+          "ticks": 710
+        },
+        {
+          "start": 6790,
+          "end": 7990,
+          "ticks": 1200
+        },
+        {
+          "start": 7990,
+          "end": 8590,
+          "ticks": 600
+        },
+        {
+          "start": 8590,
+          "end": 9790,
+          "ticks": 1200
+        },
+        {
+          "start": 9870,
+          "end": 10590,
+          "ticks": 720
+        }
+      ],
+      "pathSearches": 30702,
+      "paybacks": [
+        {
+          "goal": "Second iron mine \u00b7 iron equivalent of construction tools",
+          "ticks": 500
+        }
+      ]
+    }
+  ],
+  "armies": [
+    {
+      "name": "armored",
+      "opponent": "antiArmored",
+      "tick": 147,
+      "playerRemaining": 0,
+      "opponentRemaining": 2,
+      "cost": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "losses": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "opponentLosses": {},
+      "pathSearches": 10
+    },
+    {
+      "name": "armored",
+      "opponent": "infantry",
+      "tick": 90,
+      "playerRemaining": 2,
+      "opponentRemaining": 0,
+      "cost": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "losses": {},
+      "opponentLosses": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "pathSearches": 21
+    },
+    {
+      "name": "armored",
+      "opponent": "mixed",
+      "tick": 156,
+      "playerRemaining": 0,
+      "opponentRemaining": 3,
+      "cost": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "opponentLosses": {},
+      "pathSearches": 12
+    },
+    {
+      "name": "antiArmored",
+      "opponent": "armored",
+      "tick": 148,
+      "playerRemaining": 2,
+      "opponentRemaining": 0,
+      "cost": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "opponentCost": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "losses": {},
+      "opponentLosses": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "pathSearches": 8
+    },
+    {
+      "name": "antiArmored",
+      "opponent": "infantry",
+      "tick": 50,
+      "playerRemaining": 0,
+      "opponentRemaining": 6,
+      "cost": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "opponentCost": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "opponentLosses": {},
+      "pathSearches": 20
+    },
+    {
+      "name": "antiArmored",
+      "opponent": "mixed",
+      "tick": 84,
+      "playerRemaining": 0,
+      "opponentRemaining": 3,
+      "cost": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "opponentCost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "opponentLosses": {},
+      "pathSearches": 10
+    },
+    {
+      "name": "infantry",
+      "opponent": "armored",
+      "tick": 90,
+      "playerRemaining": 0,
+      "opponentRemaining": 2,
+      "cost": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "opponentLosses": {},
+      "pathSearches": 27
+    },
+    {
+      "name": "infantry",
+      "opponent": "antiArmored",
+      "tick": 52,
+      "playerRemaining": 6,
+      "opponentRemaining": 0,
+      "cost": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "losses": {},
+      "opponentLosses": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "pathSearches": 27
+    },
+    {
+      "name": "infantry",
+      "opponent": "mixed",
+      "tick": 180,
+      "playerRemaining": 0,
+      "opponentRemaining": 1,
+      "cost": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "opponentLosses": {
+        "rations": 15,
+        "chips": 10,
+        "weapons": 15
+      },
+      "pathSearches": 39
+    },
+    {
+      "name": "mixed",
+      "opponent": "armored",
+      "tick": 157,
+      "playerRemaining": 3,
+      "opponentRemaining": 0,
+      "cost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "losses": {},
+      "opponentLosses": {
+        "rations": 10,
+        "chips": 10,
+        "weapons": 30
+      },
+      "pathSearches": 13
+    },
+    {
+      "name": "mixed",
+      "opponent": "antiArmored",
+      "tick": 85,
+      "playerRemaining": 3,
+      "opponentRemaining": 0,
+      "cost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "losses": {},
+      "opponentLosses": {
+        "rations": 10,
+        "chips": 20,
+        "weapons": 20
+      },
+      "pathSearches": 10
+    },
+    {
+      "name": "mixed",
+      "opponent": "infantry",
+      "tick": 180,
+      "playerRemaining": 1,
+      "opponentRemaining": 0,
+      "cost": {
+        "rations": 20,
+        "chips": 15,
+        "weapons": 30
+      },
+      "opponentCost": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "losses": {
+        "rations": 15,
+        "chips": 10,
+        "weapons": 15
+      },
+      "opponentLosses": {
+        "rations": 60,
+        "weapons": 30
+      },
+      "pathSearches": 37
+    }
+  ],
+  "stress": {
+    "tick": 2036,
+    "buildings": 19,
+    "population": 175,
+    "upgrades": 8,
+    "recruited": 18,
+    "enemiesDefeated": 6,
+    "unitsLost": 0,
+    "damageDealt": 900,
+    "nestsDestroyed": 1,
+    "buildingsLost": 1,
+    "rewards": {
+      "iron": 20,
+      "rations": 30
+    },
+    "pathSearches": 5175,
+    "tickMilliseconds": {
+      "samples": 2036,
+      "median": 0.06785200000012992,
+      "p95": 0.5403150000001915,
+      "p99": 46.16196900000068,
+      "max": 177.47629400000005
+    }
+  }
+}

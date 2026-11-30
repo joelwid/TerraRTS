@@ -33,3 +33,18 @@ The eastern nest has three Infantry defenders and is deliberately susceptible to
 The two-tower defence and repair debit 20 wood, 55 iron and 33 tools before the mine's setup cost. Thirty iron at the checkpoint leaves the direct iron cost underpaid by 25. Continuous protected production would need at least another 2:30 to cover that iron alone, plus the tool cost and any additional repairs. Defence is a way to hold ground, with a clear trade-off against clearing the nest or reaching peaceful iron. The medium nest's six defenders destroy a lone tower in direct range in the reproducible tower test. A large nest has 12 defenders and broader unit composition. A risk-free tower advance across every nest was not established. L2 tower tests confirm increased range and health, at the cost of upfront materials and a shutdown during the upgrade. Compact geometry can let the same coverage protect more buildings.
 
 Army comparisons use the real projectile-free combat rules in a bounded open-field drill. Costs are reported as resource vectors because rations, weapons and chips are not interchangeable inventory. The stress fixture uses the real map and generous starting stock to concentrate combat, queue, pathfinding, build and upgrade activity. Its timing is a performance measurement independent of economic viability.
+
+The open-field trials ran each lineup from both sides. Two Armored cost 30 weapons, 10 chips and 10 rations. Two Anti-armored cost 20 weapons, 20 chips and 10 rations. Six Infantry cost 30 weapons and 60 rations. One of each costs 30 weapons, 15 chips and 20 rations. Armored beat Infantry, Anti-armored beat Armored and Infantry beat Anti-armored from either side. The mixed lineup beat all three in this drill, losing two units against Infantry and losing none against the other lineups. Anti-armored remain valuable against Armored despite the high chip opportunity cost. Infantry provide a chip-free counter and inexpensive reinforcement in weapons, but six Infantry have a large ration bill. The matchup evidence supports keeping the current counter matrix.
+
+## Simulation performance
+
+The saved [benchmark results](../benchmarks/results.json) contain the exact baseline ticks and final measurements. Normal strategy p95 tick times in the measured release run were 0.068–0.107 ms. The routes performed roughly 28,000–47,000 path searches each, including local alien guard activity on peaceful runs.
+
+The 18-unit stress case used three simultaneous recruitment queues, eight concurrent upgrades, dense housing, connected Hubs, overlapping towers and combat on the fixed map. It reached tick 2,036 with 5,175 path searches, one cleared nest and one lost building. Indexing occupied unit cells once per path search replaced a unit traversal for every expanded tile. A/B runs of the same stress case on the same host retained the exact tick, path count, military statistics and rewards.
+
+| Run | Wall time | Median tick | p95 tick | p99 tick | Slowest tick |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Per-tile occupancy traversal | 19.06 s | 0.069 ms | 1.398 ms | 277.072 ms | 684.732 ms |
+| Indexed occupancy per search | 3.05 s | 0.066 ms | 0.896 ms | 45.302 ms | 91.412 ms |
+
+The p99 spikes still matter when several units replan in the same tick. The benchmark reports search counts and tick time separately because commands can also run path searches.
