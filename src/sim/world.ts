@@ -1,8 +1,10 @@
 import { BUILDINGS, type BuildingType } from '../data/buildings';
+import { ROCKET } from '../data/rocket';
 import type { TerrainMap, Tile } from '../data/map';
 import { contains, footprintTiles, tileIndex, type Footprint, type Point } from './grid';
 import { Inventory, STARTING_STOCK, type Stock } from './inventory';
 import { Production, type ProductionOverview, type ProductionStatus } from './production';
+import { Rocket, type RocketAction } from './rocket';
 import { isClaimed, resolveClaims, tilesInRadius } from './territory';
 
 interface Building {
@@ -30,21 +32,27 @@ interface TileView extends Omit<Tile, 'deposit'> {
 
 export type PlacementIssue =
   | 'outside-map' | 'unbuildable' | 'occupied' | 'unclaimed'
-  | 'requires-fertile-soil' | 'requires-matching-deposit' | 'insufficient-stock';
+  | 'requires-fertile-soil' | 'requires-matching-deposit' | 'insufficient-stock' | 'spaceport-exists';
 export type Placement = { footprint: Footprint; issue?: PlacementIssue };
 
 export type Command =
   | { type: 'place'; building: BuildingType; anchor: Point }
   | { type: 'cancel' | 'demolish'; id: number }
-  | { type: 'pauseProduction'; id: number; paused: boolean };
+  | { type: 'pauseProduction'; id: number; paused: boolean }
+  | { type: 'rocketStage'; action: RocketAction };
+
+type RocketIssue = 'wrong-stage' | 'spaceport-inactive' | 'insufficient-stock';
 
 type CommandResult =
   | { ok: true; id: number }
-  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-hub' | 'wrong-stage' | 'not-a-producer' };
+  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-hub' | 'wrong-stage' | 'not-a-producer' | 'match-ended' | 'spaceport-inactive' };
 
 export class World {
   private readonly inventory: Inventory;
   private readonly production: Production;
+  private rocket = new Rocket();
+  private spaceportId?: number;
+  private buildingsCompleted = 0;
   private readonly buildings = new Map<number, Building>();
   private readonly occupancy = new Map<number, number>();
   private readonly scanned: Uint8Array;
@@ -74,6 +82,29 @@ export class World {
   get tick(): number { return this.currentTick; }
   get revision(): number { return this.stateRevision; }
   get economyRevision(): number { return this.productionRevision; }
+
+  get won(): boolean { return this.rocket.won; }
+
+  rocketView() {
+    const spaceport = this.spaceportId === undefined ? undefined : this.building(this.spaceportId);
+    return { ...this.rocket.snapshot(), spaceport };
+  }
+
+  rocketIssue(action: RocketAction): RocketIssue | undefined {
+    if (!this.rocket.accepts(action)) return 'wrong-stage';
+    if (!this.rocketView().spaceport?.active) return 'spaceport-inactive';
+    if (action !== 'launch' && !this.inventory.canPay(ROCKET[action].cost)) return 'insufficient-stock';
+  }
+
+  statistics() {
+    return {
+      tick: this.tick,
+      buildingsCompleted: this.buildingsCompleted,
+      claimedTiles: this.claims.reduce((total, claimed) => total + claimed, 0),
+      produced: this.production.totals(),
+      stock: this.stock(),
+    };
+  }
 
   stock(): Stock {
     return this.inventory.snapshot();
@@ -125,11 +156,20 @@ export class World {
         return { footprint, issue: 'requires-matching-deposit' };
       }
     }
+    if (type === 'spaceport' && this.spaceportId !== undefined) return { footprint, issue: 'spaceport-exists' };
     if (!this.inventory.canPay(cost)) return { footprint, issue: 'insufficient-stock' };
     return { footprint };
   }
 
   execute(command: Command): CommandResult {
+    if (this.won) return { ok: false, issue: 'match-ended' };
+    if (command.type === 'rocketStage') {
+      const issue = this.rocketIssue(command.action);
+      if (issue) return { ok: false, issue };
+      if (!this.rocket.execute(command.action, this.inventory)) return { ok: false, issue: 'insufficient-stock' };
+      this.productionRevision++;
+      return { ok: true, id: this.spaceportId! };
+    }
     if (command.type === 'place') {
       const { footprint, issue } = this.preview(command.building, command.anchor);
       if (issue) return { ok: false, issue };
@@ -137,6 +177,7 @@ export class World {
         return { ok: false, issue: 'insufficient-stock' };
       }
       const { id } = this.addBuilding(command.building, footprint, false);
+      if (command.building === 'spaceport') this.spaceportId = id;
       this.stateRevision++;
       return { ok: true, id };
     }
@@ -154,6 +195,10 @@ export class World {
     if (building.complete !== (command.type === 'demolish')) return { ok: false, issue: 'wrong-stage' };
 
     this.buildings.delete(building.id);
+    if (building.id === this.spaceportId) {
+      this.spaceportId = undefined;
+      this.rocket = new Rocket();
+    }
     this.production.remove(building.id);
     for (const tile of footprintTiles(building.footprint)) {
       this.occupancy.delete(tileIndex(this.map, tile));
@@ -166,6 +211,7 @@ export class World {
   }
 
   step(): void {
+    if (this.won) return;
     this.currentTick++;
     const completed: Building[] = [];
     for (const building of this.buildings.values()) {
@@ -191,7 +237,15 @@ export class World {
       const recipe = BUILDINGS[building.type].production;
       if (recipe) this.production.add(building.id, recipe);
     }
+    this.rocketStep();
+    this.buildingsCompleted += completed.length;
     if (completed.length > 0) this.stateRevision++;
+  }
+
+  private rocketStep(): void {
+    if (this.spaceportId === undefined) return;
+    const port = this.buildings.get(this.spaceportId);
+    if (port && this.active(port)) this.rocket.step();
   }
 
   private readonly isProducerActive = (id: number): boolean => {

@@ -6,9 +6,10 @@ import { addCameraControls, screenToWorld } from './input/camera';
 import { drawColony } from './render/colony';
 import { diamond, HALF_TILE_HEIGHT, HALF_TILE_WIDTH, pickTile, project } from './render/isometric';
 import { drawTerrain } from './render/terrain';
-import { SimulationClock } from './sim/clock';
+import { Match } from './sim/match';
+import type { RocketAction } from './sim/rocket';
 import type { Footprint, Point } from './sim/grid';
-import { World } from './sim/world';
+import { MatchHud } from './ui/match';
 import { ColonyHud } from './ui/hud';
 import './style.css';
 
@@ -25,8 +26,9 @@ function outline(graphics: Phaser.GameObjects.Graphics, footprint: Footprint | u
 }
 
 class FrontierScene extends Phaser.Scene {
-  private readonly clock = new SimulationClock();
-  private readonly world = new World(map);
+  private readonly match = new Match(map);
+  private matchHud!: MatchHud;
+  private get world() { return this.match.world; }
   private pan!: (deltaMs: number) => void;
   private hud!: ColonyHud;
   private territory!: Phaser.GameObjects.Graphics;
@@ -40,8 +42,7 @@ class FrontierScene extends Phaser.Scene {
 
   create() {
     const camera = this.cameras.main;
-    const start = project({ x: map.start.x + map.start.width / 2, y: map.start.y + map.start.height / 2 });
-    camera.centerOn(start.x, start.y);
+    this.centerCamera();
     const bounds = new Phaser.Geom.Rectangle(
       -map.height * HALF_TILE_WIDTH,
       0,
@@ -58,16 +59,23 @@ class FrontierScene extends Phaser.Scene {
       this.plan = this.plan === type ? undefined : type;
       this.hud.showFeedback();
       this.refreshHover();
-    }, () => this.removeSelected(), () => this.toggleProduction(), this.world);
+    }, () => this.removeSelected(), () => this.toggleProduction(), () => this.world);
+    this.matchHud = new MatchHud(this.match, () => this.restart(), (action) => this.rocketAction(action));
     this.refreshWorld();
 
     this.input.on(Phaser.Input.Events.GAME_OVER, () => { this.pointerInside = true; });
     this.input.on(Phaser.Input.Events.GAME_OUT, () => { this.pointerInside = false; });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, () => { this.pointerInside = true; });
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-      if (pointer.leftButtonDown()) this.clickTile(pickTile(screenToWorld(camera, pointer), map));
+      if (this.matchHud.playing && pointer.leftButtonDown()) this.clickTile(pickTile(screenToWorld(camera, pointer), map));
+    });
+    this.input.keyboard!.on('keydown-SPACE', (event: KeyboardEvent) => {
+      if (!event.repeat && (event.target === document.body || event.target === viewport)) {
+        this.matchHud.togglePause();
+      }
     });
     this.input.keyboard!.on('keydown-ESC', () => {
+      if (!this.matchHud.playing) return;
       if (this.plan) {
         this.plan = undefined;
         this.refreshHover();
@@ -80,13 +88,17 @@ class FrontierScene extends Phaser.Scene {
   }
 
   update(_time: number, deltaMs: number) {
+    if (!this.matchHud.playing) return;
     const revision = this.world.revision;
     const economyRevision = this.world.economyRevision;
     const tick = this.world.tick;
-    this.clock.advance(deltaMs, () => this.world.step());
+    this.match.advance(deltaMs);
     if (revision !== this.world.revision) this.refreshWorld();
     else if (economyRevision !== this.world.economyRevision) this.refreshEconomy();
-    if (tick !== this.world.tick) this.hud.showTick(this.world.tick, this.selectedBuilding());
+    if (tick !== this.world.tick) {
+      this.hud.showTick(this.world.tick, this.selectedBuilding());
+      this.matchHud.showTick();
+    }
 
     this.pan(deltaMs);
     const tile = this.pointerInside
@@ -96,6 +108,31 @@ class FrontierScene extends Phaser.Scene {
       this.hovered = tile;
       this.refreshHover();
     }
+  }
+
+  private centerCamera() {
+    const start = project({ x: map.start.x + map.start.width / 2, y: map.start.y + map.start.height / 2 });
+    this.cameras.main.setZoom(1).centerOn(start.x, start.y);
+  }
+
+  private restart() {
+    this.match.restart();
+    this.selected = undefined;
+    this.hovered = undefined;
+    this.plan = undefined;
+    this.pointerInside = false;
+    this.centerCamera();
+    this.hud.showFeedback();
+    this.hud.showTick(0);
+    this.matchHud.showControls();
+    this.refreshWorld();
+  }
+
+  private rocketAction(action: RocketAction) {
+    const result = this.world.execute({ type: 'rocketStage', action });
+    if (!result.ok) return;
+    this.refreshEconomy();
+    if (this.world.won) this.matchHud.showResults();
   }
 
   private clickTile(point?: Point) {
@@ -144,6 +181,7 @@ class FrontierScene extends Phaser.Scene {
   }
 
   private refreshEconomy() {
+    this.matchHud.showTick();
     this.hud.showProduction(this.world);
     this.hud.showStock(this.world.stock());
     this.refreshSelection();

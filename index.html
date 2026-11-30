@@ -10,7 +10,15 @@
     <main>
       <header>
         <div class="identity"><h1>TerraRTS</h1><span id="map-name"></span></div>
-        <div class="clock">Simulation tick <span id="tick">0</span></div>
+        <div class="match-controls">
+          <div class="clock">Match time <strong id="match-time">00:00</strong> <span>· Tick <span id="tick">0</span></span></div>
+          <button id="match-pause" type="button">Pause</button>
+          <div class="speed-options" role="group" aria-label="Simulation speed">
+            <button id="speed-normal" type="button" aria-pressed="true">1×</button>
+            <button id="speed-fast" type="button" aria-pressed="false">2×</button>
+          </div>
+          <button id="open-menu" type="button">Menu</button>
+        </div>
       </header>
       <section class="colony-hud" aria-label="Colony">
         <div class="economy-bar">
@@ -29,7 +37,16 @@
         <div id="build-options" role="group" aria-label="Build"></div>
         <output id="placement" aria-live="off"></output>
       </section>
-      <div id="world"></div>
+      <div class="match-area">
+        <div id="world"></div>
+        <aside class="rocket-panel" aria-labelledby="rocket-title">
+          <h2 id="rocket-title">Rocket launch</h2>
+          <ol id="rocket-requirements"></ol>
+          <p id="rocket-status"></p>
+          <progress id="rocket-progress" aria-label="Rocket stage progress" hidden></progress>
+          <button id="rocket-action" type="button" hidden></button>
+        </aside>
+      </div>
       <footer>
         <div class="selection-panel">
           <div class="selection-details">
@@ -45,9 +62,31 @@
           <span>Wheel to zoom</span>
           <span>Click to select</span>
           <span><kbd>Esc</kbd> Clear / exit build mode</span>
+          <span><kbd>Space</kbd> Pause</span>
         </div>
       </footer>
     </main>
+    <dialog id="menu" aria-labelledby="menu-title">
+      <h2 id="menu-title">TerraRTS</h2>
+      <p>Establish a colony on Frontier Basin and launch a rocket.</p>
+      <div class="dialog-actions">
+        <button id="menu-start" type="button">Start match</button>
+        <button id="menu-continue" type="button" hidden>Continue</button>
+      </div>
+    </dialog>
+    <dialog id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Rocket launched</h2>
+      <dl id="results-match" class="results-data"></dl>
+      <h3>Resource totals</h3>
+      <table class="results-resources">
+        <thead><tr><th scope="col">Resource</th><th scope="col">Produced</th><th scope="col">Remaining</th></tr></thead>
+        <tbody id="results-resources"></tbody>
+      </table>
+      <div class="dialog-actions">
+        <button id="results-restart" type="button">Play again</button>
+        <button id="results-menu" type="button">Main menu</button>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

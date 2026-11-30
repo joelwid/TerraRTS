@@ -116,3 +116,64 @@ button small { display: block; margin-top: .15rem; color: #d5baa1; }
   .production-panel { position: static; }
   .economy-bar { position: relative; }
 }
+
+.match-controls, .speed-options, .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+.match-controls { gap: .5rem; }
+.clock strong { color: #f4c084; }
+.clock { font-variant-numeric: tabular-nums; }
+.match-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(13rem, 19vw, 17rem);
+  min-height: 0;
+}
+.rocket-panel {
+  overflow: auto;
+  padding: .8rem 1rem;
+  border-left: 1px solid #49372c;
+  background: #251e1b;
+}
+.rocket-panel h2 { margin: 0 0 .6rem; font-size: 1rem; color: #f4c084; }
+.rocket-panel ol { padding-left: 1.25rem; margin: 0; }
+.rocket-panel li { padding: .3rem 0; font-size: .85rem; }
+.rocket-panel li small { display: block; color: #c5ad97; }
+.rocket-panel li[data-current="true"] strong { color: #f4c084; }
+.rocket-panel li[data-complete="true"] strong { color: #b2c593; }
+#rocket-status { font-size: .85rem; }
+#rocket-progress { width: 100%; accent-color: #e9bb80; }
+#rocket-action { margin-top: .3rem; }
+button:disabled { opacity: .55; cursor: default; }
+.rocket-panel button:not(:disabled), .dialog-actions button:first-child {
+  background: #5b402e;
+  border-color: #c1936d;
+}
+
+dialog {
+  box-sizing: border-box;
+  max-width: min(28rem, 94vw);
+  max-height: 90dvh;
+  padding: 1.5rem;
+  color: inherit;
+  background: #251e1b;
+  border: 1px solid #795c46;
+  border-radius: .35rem;
+}
+dialog::backdrop { background: #1b1513bc; }
+dialog h2 { margin: 0; font-size: 1.5rem; color: #f4c084; }
+dialog h3 { font-size: .95rem; }
+.dialog-actions { margin-top: 1rem; }
+.results-data { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; font-size: .85rem; }
+.results-data dd { margin: 0; text-align: right; }
+.results-resources { width: 100%; font-size: .85rem; border-collapse: collapse; }
+.results-resources th, .results-resources td { padding: .2rem .35rem; border-bottom: 1px solid #49372c; }
+.results-resources th { text-align: left; }
+.results-resources td { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 700px) {
+  .match-area { grid-template-columns: minmax(0, 1fr) 10rem; }
+  .rocket-panel { padding: .55rem; }
+}

@@ -1,12 +1,13 @@
 import { TICK_MS, TICKS_PER_MINUTE } from '../sim/clock';
 import type { Size } from '../sim/grid';
-import { RESOURCES, type Cost, type Resource } from '../sim/inventory';
+import type { Cost } from '../sim/inventory';
+import { amounts, positiveInteger, record } from './validation';
 import type { Tile } from './map';
 import raw from './buildings.json';
 
 export const BUILDING_TYPES = [
   'hub', 'scanner', 'terraformer', 'forestry', 'farm', 'ironMine',
-  'waterTower', 'siliconMine', 'blacksmith', 'factory', 'armory',
+  'waterTower', 'siliconMine', 'blacksmith', 'factory', 'armory', 'spaceport',
 ] as const;
 
 export type BuildingType = typeof BUILDING_TYPES[number];
@@ -27,28 +28,6 @@ interface BuildingDefinition extends Readonly<Size> {
   readonly fertile: boolean;
   readonly deposit?: NonNullable<Tile['deposit']>['resource'];
   readonly production?: Recipe;
-}
-
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`Invalid ${label}`);
-  return value as Record<string, unknown>;
-}
-
-function positiveInteger(value: unknown, label: string): number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) throw new Error(`Invalid ${label}`);
-  return value;
-}
-
-function amounts(value: unknown, label: string): Cost {
-  const entry = record(value, label);
-  const result: Partial<Record<Resource, number>> = {};
-  for (const resource of Object.keys(entry)) {
-    if (!RESOURCES.some((known) => known === resource)) throw new Error(`Unknown resource ${resource}`);
-  }
-  for (const resource of RESOURCES) {
-    if (Object.hasOwn(entry, resource)) result[resource] = positiveInteger(entry[resource], `${label} ${resource}`);
-  }
-  return Object.freeze(result);
 }
 
 function loadRecipe(value: unknown, kind: BuildingType): Recipe {
@@ -82,7 +61,7 @@ function loadDefinition(value: unknown, kind: BuildingType): BuildingDefinition 
     duration: positiveInteger(entry.seconds, `${kind} duration`) * (1000 / TICK_MS),
     radius: infrastructure ? positiveInteger(entry.radius, `${kind} radius`) : undefined,
     cost: amounts(entry.cost, `${kind} cost`),
-    production: infrastructure ? undefined : loadRecipe(entry.production, kind),
+    production: infrastructure || kind === 'spaceport' ? undefined : loadRecipe(entry.production, kind),
   });
 }
 

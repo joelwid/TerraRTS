@@ -5,6 +5,7 @@ import { RESOURCES, type Cost, type Resource, type Stock } from '../sim/inventor
 import type { BuildingView, PlacementIssue, World } from '../sim/world';
 
 const ISSUE_TEXT: Record<PlacementIssue, string> = {
+  'spaceport-exists': 'The colony already has a Spaceport or a Spaceport site.',
   'outside-map': 'The footprint extends beyond the map.',
   unbuildable: 'The footprint crosses unbuildable terrain.',
   occupied: 'The footprint overlaps a building or construction site.',
@@ -15,6 +16,7 @@ const ISSUE_TEXT: Record<PlacementIssue, string> = {
 };
 
 const BUILD_DESCRIPTION: Partial<Record<BuildingType, string>> = {
+  spaceport: 'Build the Spaceport to assemble and launch the rocket.',
   hub: 'Claims and scans nearby tiles when connected to the original Hub.',
   scanner: 'Scans nearby tiles on completion, including unclaimed terrain.',
   terraformer: 'Permanently fertilizes nearby claimed soil on completion.',
@@ -22,7 +24,7 @@ const BUILD_DESCRIPTION: Partial<Record<BuildingType, string>> = {
 
 const ticksToSeconds = (ticks: number) => ticks * TICK_MS / 1000;
 
-function titleCase(text: string): string {
+export function titleCase(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -35,7 +37,7 @@ const PRODUCTION_LABEL = {
 
 const STARTER_BUILDINGS = ['terraformer', 'forestry', 'ironMine', 'blacksmith'] as const;
 
-function describeAmounts(cost: Cost): string {
+export function describeAmounts(cost: Cost): string {
   return RESOURCES.flatMap((resource) => {
     const amount = cost[resource];
     return amount ? [`${amount} ${resource}`] : [];
@@ -68,7 +70,7 @@ export class ColonyHud {
   private readonly buildButtons = new Map<BuildingType, HTMLButtonElement>();
 
   constructor(
-    onBuild: (type: BuildingType) => void, onRemove: () => void, onPause: () => void, world: World,
+    onBuild: (type: BuildingType) => void, onRemove: () => void, onPause: () => void, world: () => World,
   ) {
     const toolbar = document.querySelector('#build-options')!;
     for (const type of BUILDING_TYPES) {
@@ -92,7 +94,7 @@ export class ColonyHud {
     }
     this.action.addEventListener('click', onRemove);
     this.productionAction.addEventListener('click', onPause);
-    this.productionPanel.addEventListener('toggle', () => this.showProduction(world));
+    this.productionPanel.addEventListener('toggle', () => this.showProduction(world()));
   }
 
   showStock(stock: Stock): void {
