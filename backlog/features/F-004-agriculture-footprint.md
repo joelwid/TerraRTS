@@ -4,7 +4,7 @@
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
-- PR: —
+- PR: [#11](https://github.com/joelwid/TerraRTS/pull/11)
 
 ## Player feedback / motivation
 
