@@ -6,8 +6,8 @@ Eight shared unlimited stocks: wood, iron, water, silicon, rations, tools, chips
 | Hub | 3x3 |60|30|30|0|30|
 | Terraformer |1x1|10|0|5|0|10|
 | Geo Scanner |1x1|5|0|2|0|5|
-| Forestry |4x4|10|0|5|0|15|
-| Farm |4x4|10|0|5|0|15|
+| Forestry |3x3|10|0|5|0|15|
+| Farm |3x3|10|0|5|0|15|
 | Iron Mine |2x2|15|0|5|0|20|
 | Water Tower |2x2|10|0|5|0|15|
 | Silicon Mine |2x2|15|0|10|0|20|
@@ -26,7 +26,7 @@ Build the Spaceport for the cost above. Rocket assembly costs 45 iron, 30 tools,
 
 ## Milestone 3 basic economy
 
-The eight level-1 producers use the starting stock, costs, and rates above. Forestry and Farm require all 16 tiles to be fertile. Iron Mine, Water Tower, and Silicon Mine must cover the four squares of one matching deposit. The placement preview and command use the same validation. Unclaimed ground returns the territory requirement before checking geology.
+The eight level-1 producers use the starting stock, costs, and rates above. Forestry and Farm require all nine tiles in their 3×3 footprint to be claimed, fertile, and free. Iron Mine, Water Tower, and Silicon Mine must cover the four squares of one matching deposit. The placement preview and command use the same validation. Unclaimed ground returns the territory requirement before checking geology.
 
 A raw producer completes one batch every six simulation seconds. A refiner completes one every twelve. Construction must finish before the first production interval starts. Batch inputs are checked together before any stocks change. A due batch retries each tick during a shortage, with at most one waiting batch per building. Manual pause and claim loss freeze progress. A paused processor releases its inputs for construction or other processors, and a disconnected building resumes when coverage returns.
 

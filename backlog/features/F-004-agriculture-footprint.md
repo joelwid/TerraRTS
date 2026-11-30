@@ -1,6 +1,6 @@
 # F-004 — Reduce agricultural footprints to 3×3
 
-- Status: Ready
+- Status: In review
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
@@ -20,10 +20,10 @@ Implement only this ticket. Preserve unrelated mechanics and keep the game playa
 
 ## Acceptance criteria
 
-- [ ] Exactly nine claimed fertile free tiles suffice; invalid tiles reject placement; benchmarks remain runnable.
-- [ ] Regression tests cover changed behavior.
-- [ ] Typecheck, tests and build pass; relevant benchmarks updated and run.
-- [ ] Relevant design docs and backlog index updated.
+- [x] Exactly nine claimed fertile free tiles suffice; invalid tiles reject placement; benchmarks remain runnable.
+- [x] Regression tests cover changed behavior.
+- [x] Typecheck, tests and build pass; relevant benchmarks updated and run.
+- [x] Relevant design docs and backlog index updated.
 
 ## Open questions
 
@@ -35,4 +35,9 @@ Read AGENTS.md and relevant docs. Owner-approved ticket behavior supersedes olde
 
 ## Verification and outcome
 
-Pending implementation.
+- Forestry and Farm share the data-driven 3×3 footprint across placement, occupancy, and rendering. Construction costs, build times, fertility rules, and production rates are unchanged.
+- The agricultural benchmark routes place the Farm at (46, 50), where the former fourth column would overlap the adjacent Terraformer and Forestry.
+- The owner approved implementing F-004 in parallel with the earlier tickets.
+- `npm run typecheck`, `npm test` (96 tests), and `npm run build` passed. Vite reported its bundle size warning.
+- `npm run benchmark -- /tmp/terra-f004-results.json` passed all 11 scenarios and the combat, nest, and stress checks. The economic rush launched at 17:57, the compact route at 28:14, and the optimized vertical route at 23:14.
+- Chromium 156 production preview passed. Forestry at 1× and Farm at 2× showed a 3×3 footprint, rejected infertile ground, accepted terraformed ground, and occupied the inner corner while leaving an adjacent tile free. No page errors.
