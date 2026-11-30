@@ -67,7 +67,7 @@ export class MatchHud {
       this.results.close();
       this.openMenu();
     });
-    this.menu.addEventListener('cancel', (event) => { if (!this.started || this.match.world.won) event.preventDefault(); });
+    this.menu.addEventListener('cancel', (event) => { if (!this.started || this.match.world.ended) event.preventDefault(); });
     this.results.addEventListener('cancel', (event) => event.preventDefault());
     this.pause.addEventListener('click', () => this.togglePause());
     this.normal.addEventListener('click', () => { this.match.speed = 1; this.showControls(); });
@@ -77,7 +77,7 @@ export class MatchHud {
   }
 
   get playing(): boolean {
-    return this.started && !this.menu.open && !this.results.open && !this.match.world.won;
+    return this.started && !this.menu.open && !this.results.open && !this.match.world.ended;
   }
 
   togglePause(): void {
@@ -131,7 +131,8 @@ export class MatchHud {
   }
 
   showResults(): void {
-    const { tick, buildingsCompleted, claimedTiles, upgradesCompleted, population, peakPopulation, hubs, buildings, stock, produced, military } = this.match.world.statistics();
+    const { tick, buildingsCompleted, claimedTiles, upgradesCompleted, population, peakPopulation, hubs, buildings, stock, produced, military, aliens } = this.match.world.statistics();
+    document.querySelector('#results-title')!.textContent = this.match.world.lost ? 'Defeat · Original Hub destroyed' : 'Rocket launched';
     const summary = document.querySelector('#results-match')!;
     summary.replaceChildren();
     for (const [label, value] of [
@@ -140,6 +141,8 @@ export class MatchHud {
       ['Standing buildings', buildings], ['Connected Hubs', hubs], ['Claimed tiles', claimedTiles],
       ['Units recruited', military.recruited], ['Enemies defeated', military.enemiesDefeated],
       ['Units lost', military.unitsLost], ['Damage dealt', military.damageDealt],
+      ['Nests destroyed', aliens.nestsDestroyed], ['Buildings lost', aliens.buildingsLost],
+      ['Nest rewards', describeAmounts(aliens.rewards) || 'None'],
     ]) {
       const term = document.createElement('dt');
       term.textContent = String(label);
@@ -165,7 +168,7 @@ export class MatchHud {
     this.start.textContent = this.started ? 'Restart match' : 'Start match';
     if (this.match.world.debug) this.start.textContent = 'Start peaceful match';
     this.sandbox.textContent = this.match.world.debug ? 'Restart combat sandbox' : 'Combat sandbox';
-    this.resume.hidden = !this.started || this.match.world.won;
+    this.resume.hidden = !this.started || this.match.world.ended;
     this.menu.showModal();
   }
 }

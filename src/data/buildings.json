@@ -233,5 +233,17 @@
       "iron": 20,
       "tools": 15
     }
+  },
+  "defenceTower": {
+    "name": "Defence Tower",
+    "width": 1,
+    "height": 1,
+    "seconds": 20,
+    "demolitionRefund": 0.75,
+    "cost": {
+      "wood": 10,
+      "iron": 25,
+      "tools": 15
+    }
   }
 }

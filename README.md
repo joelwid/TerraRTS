@@ -30,3 +30,5 @@ See the [peaceful playthrough](docs/PLAYTHROUGH.md) for the route and balance co
 Build Residences to unlock upgrades. Select a completed building to review the next level, its cost, and its effect. The [vertical growth notes](docs/VERTICAL.md) compare four tested routes.
 
 Build a Barracks to recruit units, or choose **Combat sandbox** from the main menu to try unit selection, movement, and combat. The [military notes](docs/MILITARY.md#milestone-6-implementation) cover controls and measured matchups.
+
+Scout alien nests before building near their guard zones. Use Defence Towers for local protection, or recruit an army to clear a route. The [aliens and defence notes](docs/ALIENS.md) include tested routes.

@@ -1,16 +1,18 @@
+import { NESTS, type NestSize } from './defence';
+import { UNIT_TYPES, type UnitType } from './units';
 import { contains, footprintTiles, tileIndex, type Footprint, type Size } from '../sim/grid';
 
 type Resource = 'iron' | 'water' | 'silicon';
-type NestSize = 'small' | 'medium' | 'large';
 
 interface Deposit extends Footprint {
   readonly id: string;
   readonly resource: Resource;
 }
 
-interface NestSite extends Footprint {
+export interface NestSite extends Footprint {
   readonly id: string;
   readonly size: NestSize;
+  readonly defenders: readonly UnitType[];
 }
 
 export interface Tile {
@@ -143,9 +145,14 @@ export function loadMap(value: unknown): TerrainMap {
     if (size !== 'small' && size !== 'medium' && size !== 'large') {
       throw new Error(`Invalid nest size for ${id}`);
     }
-    return { ...reserve(entry, id), id, size };
+    const defenders = array(entry.defenders, id + ' defenders');
+    const { min, max } = NESTS[size];
+    if (defenders.length < min || defenders.length > max ||
+        defenders.some((type) => !UNIT_TYPES.some((known) => known === type))) throw new Error(`Invalid defenders for ${id}`);
+    return { ...reserve(entry, id), id, size, defenders: defenders as readonly UnitType[] };
   });
 
-  checkConnectivity(size, tiles, start);
+  const occupied = new Set(nestSites.flatMap((site) => footprintTiles(site).map((tile) => tileIndex(size, tile))));
+  checkConnectivity(size, tiles.map((tile, index) => occupied.has(index) ? { ...tile, walkable: false } : tile), start);
   return { ...size, name, start, rock, deposits, nestSites, tiles };
 }

@@ -17,6 +17,7 @@ interface Landmark {
 }
 
 const BUILDING_STYLES: Record<BuildingType, Pick<Landmark, 'height' | 'colors'>> = {
+  defenceTower: { height: 47, colors: [0xbda791, 0x6a584c, 0x907968] },
   barracks: { height: 40, colors: [0x9a9e77, 0x575c41, 0x6e7552] },
   hub: { height: 55, colors: [0xbd9166, 0x624837, 0x865d44] },
   scanner: { height: 43, colors: [0x87a8be, 0x465a6a, 0x607e91] },
@@ -103,6 +104,13 @@ export function drawObjects(
       footprint: building.footprint,
       height: building.complete ? style.height + (building.level - 1) * 14 : 8,
       colors: building.active ? style.colors : mutedColors,
+    });
+  }
+
+  for (const nest of world.knownNests()) {
+    landmarks.push({
+      id: 'nest-' + nest.site.id, footprint: nest.site, height: nest.site.size === 'large' ? 42 : 27,
+      colors: [0xb785ac, 0x57435d, 0x785577],
     });
   }
 

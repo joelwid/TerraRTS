@@ -7,7 +7,7 @@ import raw from './buildings.json';
 
 export const BUILDING_TYPES = [
   'hub', 'scanner', 'terraformer', 'forestry', 'farm', 'ironMine',
-  'waterTower', 'siliconMine', 'blacksmith', 'factory', 'armory', 'spaceport', 'residence', 'barracks',
+  'waterTower', 'siliconMine', 'blacksmith', 'factory', 'armory', 'spaceport', 'residence', 'barracks', 'defenceTower',
 ] as const;
 
 export type BuildingType = typeof BUILDING_TYPES[number];

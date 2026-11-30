@@ -20,7 +20,7 @@ Headless A* finds paths on the logical grid. Continuous movement follows tile-ce
 
 Mobile units detect hostiles at eight tiles and fire at their individual Euclidean ranges. This shared detection distance lets shorter-range defenders react before longer-range weapons can damage them indefinitely. Acquired targets have a one-tile retention margin to prevent pursuit from restarting at the detection boundary. Debug sentries shoot within weapon range and stay stationary. Mobile units approach moving targets, retry blocked explicit attacks, and skip unreachable automatic targets temporarily. Shots resolved in the same tick can trade kills. Weapon rules use distance and cooldown. Terrain affects movement and does not block shots. Combat tracks ownership independently of visuals and counts recruits, enemies defeated, units lost and damage dealt.
 
-Choose **Combat sandbox** from the main menu to load an isolated training match with three friendly units, three stationary hostile units, and extra recruitment stock. **Start peaceful match** restores standard stock and starts without units or hostile targets. Rocket launch is the victory condition in both modes. Nests, building combat, towers, and alien behavior remain future work.
+Choose **Combat sandbox** from the main menu to load an isolated training match with three friendly units, three stationary hostile units, and extra recruitment stock. **Start peaceful match** starts the normal Frontier Basin game with standard stock and distant nests. Rocket launch is the victory condition in both modes. See [Aliens and defence](ALIENS.md) for building combat and local threats.
 
 ## Combat trials
 

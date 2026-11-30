@@ -33,8 +33,8 @@ export class Recruitment {
     return true;
   }
 
-  remove(barracks: number): void {
-    for (const item of this.queues.get(barracks) ?? []) this.inventory.refund(UNITS[item.unit].cost, 1);
+  remove(barracks: number, refund = true): void {
+    if (refund) for (const item of this.queues.get(barracks) ?? []) this.inventory.refund(UNITS[item.unit].cost, 1);
     this.queues.delete(barracks);
   }
 

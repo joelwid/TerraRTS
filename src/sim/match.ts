@@ -24,7 +24,7 @@ export class Match {
   }
 
   advance(deltaMs: number): void {
-    if (this.world.won || this.paused) return;
+    if (this.world.ended || this.paused) return;
     this.clock.speed = this.speed;
     this.clock.advance(deltaMs, () => this.world.step());
   }
