@@ -201,3 +201,7 @@ dialog h3 { font-size: .95rem; }
 #recruit-queue { padding: 0; margin: .35rem 0 0; max-height: 6rem; overflow-y: auto; }
 #recruit-queue:empty { display: none; }
 #recruit-queue progress { width: 5rem; accent-color: #e9bb80; }
+
+#combat-notice:empty { display: none; }
+#combat-notice { color: #ffcca4; }
+#repair-cost { color: #d5baa1; font-size: .83rem; }

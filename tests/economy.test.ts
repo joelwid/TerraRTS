@@ -8,7 +8,7 @@ import { Inventory, RESOURCES, STARTING_STOCK } from '../src/sim/inventory';
 import { Production } from '../src/sim/production';
 import { World } from '../src/sim/world';
 
-const map = loadMap(frontier);
+const map = loadMap({ ...frontier, nestSites: [] });
 const forestry = { x: 42, y: 42 };
 const terraformer = { x: 45, y: 46 };
 const iron = { x: 42, y: 47 };

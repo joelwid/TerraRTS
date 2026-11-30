@@ -1,6 +1,7 @@
 import { BUILDINGS, BUILDING_TYPES, type BuildingType } from '../data/buildings';
 import { UPGRADE_GROUPS } from '../data/progression';
-import { recruitmentRate } from '../data/units';
+import { recruitmentRate, UNITS } from '../data/units';
+import { towerAt } from '../data/defence';
 import { TICK_MS } from '../sim/clock';
 import type { Point } from '../sim/grid';
 import { RESOURCES, type Cost, type Resource, type Stock } from '../sim/inventory';
@@ -19,6 +20,7 @@ const ISSUE_TEXT: Record<PlacementIssue, string> = {
 };
 
 const BUILD_DESCRIPTION: Partial<Record<BuildingType, string>> = {
+  defenceTower: 'Automatically defends against nearby aliens.',
   barracks: 'Recruit infantry, armored, and anti-armored units.',
   residence: 'Adds population on completion. Population milestones unlock upgrades.',
   spaceport: 'Build the Spaceport to assemble and launch the rocket.',
@@ -71,6 +73,9 @@ export class ColonyHud {
   private readonly upgradeDescription = document.querySelector('#upgrade-description')!;
   private readonly upgradeProgress = document.querySelector<HTMLProgressElement>('#upgrade-progress')!;
   private readonly upgradeAction = document.querySelector<HTMLButtonElement>('#upgrade-action')!;
+  private readonly repairCost = document.querySelector<HTMLElement>('#repair-cost')!;
+  private readonly repairAction = document.querySelector<HTMLButtonElement>('#repair-action')!;
+  private readonly combatNotice = document.querySelector('#combat-notice')!;
   private readonly rates = document.querySelector('#production-rates')!;
   private readonly productionPanel = document.querySelector<HTMLDetailsElement>('.production-panel')!;
   private readonly productionAction = document.querySelector<HTMLButtonElement>('#production-action')!;
@@ -80,7 +85,7 @@ export class ColonyHud {
   private readonly buildButtons = new Map<BuildingType, HTMLButtonElement>();
 
   constructor(
-    onBuild: (type: BuildingType) => void, onRemove: () => void, onPause: () => void, onUpgrade: () => void, world: () => World,
+    onBuild: (type: BuildingType) => void, onRemove: () => void, onPause: () => void, onUpgrade: () => void, onRepair: () => void, world: () => World,
   ) {
     const toolbar = document.querySelector('#build-options')!;
     for (const type of BUILDING_TYPES) {
@@ -103,6 +108,7 @@ export class ColonyHud {
       this.buildButtons.set(type, button);
     }
     this.action.addEventListener('click', onRemove);
+    this.repairAction.addEventListener('click', onRepair);
     this.upgradeAction.addEventListener('click', onUpgrade);
     this.productionAction.addEventListener('click', onPause);
     this.productionPanel.addEventListener('toggle', () => this.showProduction(world()));
@@ -164,11 +170,11 @@ export class ColonyHud {
     return `Starter economy · ${route} · Reserve ${describeAmounts(cost)}.`;
   }
 
-  showPlacement(type?: BuildingType, issue?: PlacementIssue, hovering = false, idleMessage = ''): void {
+  showPlacement(type?: BuildingType, issue?: PlacementIssue, hovering = false, idleMessage = '', threat?: string): void {
     for (const [key, button] of this.buildButtons) button.setAttribute('aria-pressed', String(key === type));
     let message = type ? buildDescription(type) : idleMessage;
     if (type && hovering) message = issue ? ISSUE_TEXT[issue] : `Click to place ${BUILDINGS[type].name}.`;
-    this.placement.textContent = message;
+    this.placement.textContent = threat ? message + ` Warning: within ${threat} nest aggression range.` : message;
     this.placement.dataset.invalid = String(Boolean(issue));
   }
 
@@ -190,16 +196,41 @@ export class ColonyHud {
         tile.scanned ? survey : 'Unscanned',
       ];
       if (tile.fertile) details.push('Fertile');
+      const nest = world.nestAt(point);
+      if (nest) {
+        const composition = [...new Set(nest.site.defenders)].map((type) =>
+          `${UNITS[type].name} ×${nest.site.defenders.filter((entry) => entry === type).length}`).join(', ');
+        details.push(`${titleCase(nest.site.size)} nest ${nest.health}/${nest.maxHealth} HP`,
+          `Aggression ${nest.aggression} tiles`, `${nest.defenders}/${nest.site.defenders.length} defenders (${composition})`,
+          `Reward ${describeAmounts(nest.reward)}`);
+      }
       if (building) {
         let status = building.complete ? 'Inactive' : 'Under construction';
         if (building.active) status = building.original ? 'Original' : 'Active';
         if (building.production) status = PRODUCTION_LABEL[building.production.status];
         if (building.upgrade) status = building.active ? 'Upgrading' : 'Upgrade paused · outside territory';
-        details.push(`${BUILDINGS[building.type].name} (${status})`, `Level ${building.level}`);
+        details.push(`${BUILDINGS[building.type].name} (${status})`, `Level ${building.level}`,
+          `${building.health}/${building.maxHealth} HP`);
+        if (building.type === 'defenceTower') {
+          const { range, damage } = towerAt(building.level);
+          details.push(`Range ${range} tiles · ${damage} damage / s`);
+        }
       }
       this.selection.value = details.join(' · ');
     }
 
+    const repair = building && world.repairPreview(building.id);
+    this.repairCost.hidden = !repair;
+    this.repairAction.hidden = !repair;
+    this.repairAction.disabled = repair?.issue !== undefined;
+    if (repair) {
+      const reason = repair.issue === 'under-attack' ? ' · Under attack or cooling down' :
+        repair.issue === 'insufficient-stock' ? ' · Insufficient stock' : '';
+      this.repairCost.textContent = describeAmounts(repair.cost) + reason;
+    }
+    const notices = world.notifications();
+    const latest = notices.slice(-3).map(({ text }) => text).join(' · ');
+    if (this.combatNotice.textContent !== latest) this.combatNotice.textContent = latest;
     this.productionAction.hidden = !building?.production || !!building.upgrade;
     this.productionAction.textContent = building?.production?.paused ? 'Resume production' : 'Pause production';
     this.action.hidden = !building || building.original;
@@ -234,6 +265,11 @@ export class ColonyHud {
       describeAmounts(preview.cost), `${ticksToSeconds(preview.duration)}s`,
       `Population milestone ${preview.requiredPopulation}`,
     ];
+    if (building.type === 'defenceTower') {
+      const old = towerAt(building.level);
+      const next = towerAt(preview.level);
+      items.push(`Range ${old.range} → ${next.range} · damage ${old.damage} → ${next.damage}`);
+    }
     if (building.type === 'barracks') {
       items.push(`Recruitment ${recruitmentRate(building.level) / 2}× → ${recruitmentRate(preview.level) / 2}×`);
     }

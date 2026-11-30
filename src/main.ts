@@ -74,7 +74,7 @@ class FrontierScene extends Phaser.Scene {
       this.refreshUnits();
       this.hud.showFeedback();
       this.refreshHover();
-    }, () => this.removeSelected(), () => this.toggleProduction(), () => this.manageUpgrade(), () => this.world);
+    }, () => this.removeSelected(), () => this.toggleProduction(), () => this.manageUpgrade(), () => this.repair(), () => this.world);
     this.militaryHud = new MilitaryHud(
       (type) => this.recruit(type), (id) => this.cancelRecruit(id), () => this.toggleAttackMove(),
     );
@@ -147,13 +147,23 @@ class FrontierScene extends Phaser.Scene {
     const economyRevision = this.world.economyRevision;
     const tick = this.world.tick;
     this.match.advance(deltaMs);
+    if (this.world.lost) {
+      this.refreshWorld();
+      this.hud.showTick(this.world.tick);
+      this.matchHud.showResults();
+      return;
+    }
     if (revision !== this.world.revision) this.refreshWorld();
     else if (economyRevision !== this.world.economyRevision) this.refreshEconomy();
     if (tick !== this.world.tick) {
-      this.hud.showTick(this.world.tick, this.selectedBuilding());
+      const building = this.selectedBuilding();
+      this.hud.showTick(this.world.tick, building);
       this.matchHud.showTick();
       if (revision === this.world.revision && (this.world.units().length > 0 || this.unitsWerePresent)) this.refreshUnits();
-      this.refreshMilitaryHud();
+      if ((building && building.health < building.maxHealth) || (this.selected && this.world.nestAt(this.selected))) {
+        this.refreshSelection();
+      }
+      else this.refreshMilitaryHud();
       if (this.plan) this.refreshHover();
     }
 
@@ -207,8 +217,10 @@ class FrontierScene extends Phaser.Scene {
     const unit = pickUnit(this.world.units(), cursor, unitMarker);
     const tile = pickTile(cursor, map);
     if (!tile) return;
+    const nest = this.world.nestAt(tile);
     const order = this.attackMove ? { type: 'attackMove', tile } as const
       : unit && unit.owner !== 'player' ? { type: 'attack', target: unit.id } as const
+      : nest ? { type: 'attack', target: nest.id } as const
       : { type: 'move', tile } as const;
     const result = this.world.execute({ type: 'orderUnits', ids: [...this.unitIds], order });
     this.attackMove = false;
@@ -241,7 +253,7 @@ class FrontierScene extends Phaser.Scene {
     for (const id of this.unitIds) if (!alive.has(id)) this.unitIds.delete(id);
     if (!this.unitIds.size) this.attackMove = false;
     this.destinations.clear();
-    drawDestinations(this.destinations, units, this.unitIds);
+    drawDestinations(this.destinations, units, this.unitIds, this.world.knownNests());
     drawObjects(this.objects, map, this.world, units, this.unitIds);
   }
 
@@ -314,6 +326,11 @@ class FrontierScene extends Phaser.Scene {
     this.refreshEconomy();
   }
 
+  private repair() {
+    const building = this.selectedBuilding();
+    if (building && this.world.execute({ type: 'repair', id: building.id }).ok) this.refreshEconomy();
+  }
+
   private manageUpgrade() {
     const building = this.selectedBuilding();
     if (!building) return;
@@ -343,15 +360,23 @@ class FrontierScene extends Phaser.Scene {
     const building = this.selectedBuilding();
     const footprint = building?.footprint ?? (this.selected && { ...this.selected, width: 1, height: 1 });
     outline(this.selection, footprint, 0xffc674);
+    const nest = this.selected && this.world.nestAt(this.selected);
+    if (nest) {
+      const center = project(nest.center);
+      this.selection.lineStyle(2, 0xd584c8, 0.55).strokeEllipse(
+        center.x, center.y, nest.aggression * HALF_TILE_WIDTH * 2 * Math.SQRT2,
+        nest.aggression * HALF_TILE_HEIGHT * 2 * Math.SQRT2,
+      );
+    }
     this.hud.showSelection(this.world, this.selected);
     this.refreshMilitaryHud();
   }
 
   private refreshHover() {
     if (this.plan && this.hovered) {
-      const { footprint, issue } = this.world.preview(this.plan, this.hovered);
-      outline(this.hover, footprint, issue ? 0xf48776 : 0xb3e68b);
-      this.hud.showPlacement(this.plan, issue, true);
+      const { footprint, issue, threat } = this.world.preview(this.plan, this.hovered);
+      outline(this.hover, footprint, issue ? 0xf48776 : threat ? 0xf0bd69 : 0xb3e68b);
+      this.hud.showPlacement(this.plan, issue, true, '', threat);
     } else {
       const footprint = this.hovered && { ...this.hovered, width: 1, height: 1 };
       outline(this.hover, footprint, 0xf6d8ae);

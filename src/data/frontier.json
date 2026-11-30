@@ -30,11 +30,12 @@
     { "id": "north-silicon", "resource": "silicon", "x": 46, "y": 28, "width": 2, "height": 2 },
     { "id": "north-iron", "resource": "iron", "x": 51, "y": 31, "width": 2, "height": 2 },
     { "id": "northwest-silicon", "resource": "silicon", "x": 36, "y": 24, "width": 2, "height": 2 },
-    { "id": "east-iron", "resource": "iron", "x": 74, "y": 48, "width": 2, "height": 2 },
+    { "id": "east-iron", "resource": "iron", "x": 64, "y": 50, "width": 2, "height": 2 },
     { "id": "south-silicon", "resource": "silicon", "x": 47, "y": 81, "width": 2, "height": 2 }
   ],
   "nestSites": [
-    { "id": "east", "size": "small", "x": 70, "y": 49, "width": 2, "height": 2 },
-    { "id": "south", "size": "large", "x": 48, "y": 77, "width": 3, "height": 3 }
+    { "id": "east", "size": "small", "x": 61, "y": 51, "width": 2, "height": 2, "defenders": ["infantry", "infantry", "infantry"] },
+    { "id": "west", "size": "medium", "x": 26, "y": 57, "width": 2, "height": 2, "defenders": ["infantry", "infantry", "infantry", "armored", "armored", "antiArmored"] },
+    { "id": "south", "size": "large", "x": 48, "y": 77, "width": 3, "height": 3, "defenders": ["infantry", "infantry", "infantry", "infantry", "infantry", "armored", "armored", "armored", "armored", "antiArmored", "antiArmored", "antiArmored"] }
   ]
 }

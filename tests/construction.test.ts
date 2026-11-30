@@ -6,7 +6,7 @@ import type { Point } from '../src/sim/grid';
 import { STARTING_STOCK } from '../src/sim/inventory';
 import { World, type PlacementIssue } from '../src/sim/world';
 
-const map = loadMap(frontier);
+const map = loadMap({ ...frontier, nestSites: [] });
 const expansion = { x: 52, y: 47 };
 
 function place(world: World, building: BuildingType, anchor: Point): number {

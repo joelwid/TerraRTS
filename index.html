@@ -54,6 +54,8 @@
             <output id="selection" aria-live="polite">No tile selected</output>
             <progress id="construction-progress" aria-label="Construction progress" hidden></progress>
             <button id="production-action" type="button" hidden></button>
+            <span id="repair-cost" hidden></span>
+            <button id="repair-action" type="button" hidden>Repair</button>
             <button id="building-action" type="button" hidden></button>
           </div>
           <div id="upgrade-controls" class="selection-details" hidden>
@@ -74,6 +76,7 @@
           <output id="feedback" aria-live="polite"></output>
         </div>
         <div class="controls">
+          <output id="combat-notice" aria-live="polite"></output>
           <span><kbd>WASD</kbd> / <kbd>↑←↓→</kbd> Pan</span>
           <span>Wheel to zoom</span>
           <span>Click to select</span>

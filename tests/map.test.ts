@@ -7,7 +7,7 @@ describe('handcrafted map', () => {
   it('loads the connected 96×96 terrain with stable, uniform deposit footprints', () => {
     const map = loadMap(frontier);
     expect([map.width, map.height, map.tiles.length]).toEqual([96, 96, 9216]);
-    expect(map.nestSites.map(({ id, size }) => [id, size])).toEqual([['east', 'small'], ['south', 'large']]);
+    expect(map.nestSites.map(({ id, size }) => [id, size])).toEqual([['east', 'small'], ['west', 'medium'], ['south', 'large']]);
     expect(map.tiles[tileIndex(map, map.start)]).toMatchObject({ terrain: 'soil', walkable: true });
     expect(map.tiles[tileIndex(map, { x: 12, y: 12 })]).toEqual({
       terrain: 'rock', walkable: false, buildable: false,

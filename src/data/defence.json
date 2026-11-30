@@ -1,0 +1,20 @@
+{
+  "buildingHealth": { "ordinary": 300, "hub": 800, "spaceport": 1000 },
+  "repair": { "quietSeconds": 5, "ironPerHealth": 0.04, "toolsPerHealth": 0.02 },
+  "tower": {
+    "intervalSeconds": 1,
+    "levels": [
+      { "health": 400, "damage": 20, "range": 5 },
+      { "health": 650, "damage": 35, "range": 6 },
+      { "health": 1000, "damage": 55, "range": 7 }
+    ]
+  },
+  "aliens": {
+    "aggression": 6, "leash": 10, "respawnSeconds": 30,
+    "sizes": {
+      "small": { "min": 3, "max": 5, "health": 300, "reward": { "rations": 30, "iron": 20 } },
+      "medium": { "min": 6, "max": 10, "health": 600, "reward": { "iron": 60, "silicon": 30 } },
+      "large": { "min": 12, "max": 20, "health": 1000, "reward": { "iron": 120, "silicon": 80 } }
+    }
+  }
+}

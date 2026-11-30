@@ -1,6 +1,7 @@
 import { BUILDINGS, type BuildingType } from '../../src/data/buildings';
 import frontier from '../../src/data/frontier.json';
 import { loadMap, type TerrainMap } from '../../src/data/map';
+import { UNITS } from '../../src/data/units';
 import { ROCKET } from '../../src/data/rocket';
 import { TICKS_PER_MINUTE } from '../../src/sim/clock';
 import type { Point } from '../../src/sim/grid';
@@ -15,13 +16,15 @@ export interface RunAction {
   stock: Stock;
 }
 
-export type Strategy = 'horizontal' | 'compact' | 'mixed' | 'optimized';
+export type Strategy = 'horizontal' | 'compact' | 'mixed' | 'optimized' | 'military' | 'contested';
 
 export function playEconomicMatch(strategy: Strategy = 'horizontal', map: TerrainMap = frontierMap) {
   const world = new World(map);
   const actions: RunAction[] = [];
   const smiths: number[] = [];
   const factories: number[] = [];
+  const armories: number[] = [];
+  let weaponGoal = 0;
   const paybacks: {
     id: number; goal: string; start: number; initialBatches: number; baselineRate: number; units: number; ticks?: number;
   }[] = [];
@@ -73,6 +76,7 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
       if (manageProduction) {
         setPaused(smiths, stock.tools >= (cost.tools ?? 0));
         setPaused(factories, stock.chips >= (cost.chips ?? 0));
+        setPaused(armories, stock.weapons >= weaponGoal);
       }
       return false;
     });
@@ -90,7 +94,11 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
   }
 
   function finish(id: number) {
-    until(() => world.building(id)?.complete === true);
+    until(() => {
+      const site = world.building(id);
+      if (!site) throw new Error(`Building ${id} was destroyed at ${world.tick}: ${JSON.stringify(world.notifications())}`);
+      return site.complete;
+    });
   }
 
   function upgrade(id: number) {
@@ -114,9 +122,10 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
   }
 
   let spaceportAnchor: Point = { x: 49, y: 33 };
-  if (strategy === 'horizontal' || strategy === 'optimized') {
+  const expedition = strategy === 'military' || strategy === 'contested';
+  if (strategy === 'horizontal' || strategy === 'optimized' || expedition) {
     build('ironMine', 42, 47);
-    const terra = [build('terraformer', 45, 46), build('terraformer', 49, 51), build('terraformer', 51, 47)];
+    const terra = [build('terraformer', 45, 46), build('terraformer', 49, expedition ? 50 : 51), build('terraformer', 51, 47)];
     smiths.push(build('blacksmith', 43, 50));
     terra.forEach(finish);
     build('forestry', 42, 42);
@@ -125,7 +134,7 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
     smiths.push(build('blacksmith', 49, 41, false));
     smiths.forEach(finish);
 
-    if (strategy === 'optimized') {
+    if (strategy === 'optimized' || expedition) {
       build('ironMine', 41, 50);
       smiths.push(build('blacksmith', 53, 50));
       finish(smiths.at(-1)!);
@@ -199,6 +208,59 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
       factories.push(build('factory', strategy === 'compact' ? 52 : 49, 39), build('factory', 43, 38));
     }
     factories.forEach(finish);
+  }
+
+  if (expedition) {
+    const field = { x: 64, y: 50 };
+    finish(build('hub', 52, 47));
+    if (strategy === 'military') {
+      weaponGoal = 15;
+      armories.push(build('armory', 44, 47));
+      const barracks = build('barracks', 43, 38);
+      finish(barracks);
+      armories.forEach(finish);
+      gather('expedition equipment', { weapons: weaponGoal, rations: 5, chips: 5 }, true);
+      setPaused(armories, true);
+      for (const unit of ['armored'] as const) {
+        gather('recruit ' + unit, UNITS[unit].cost, true);
+        submit({ type: 'recruit', id: barracks, unit });
+      }
+      until(() => world.statistics().military.recruited >= 1);
+      submit({ type: 'demolish', id: barracks });
+      weaponGoal = 0;
+    }
+
+    finish(build('scanner', 55, 45));
+    if (strategy === 'military') {
+      const units = world.units().filter(({ owner }) => owner === 'player').map(({ id }) => id);
+      submit({ type: 'orderUnits', ids: units, order: { type: 'attackMove', tile: { x: 64, y: 49 } } });
+      until(() => {
+        if (!world.units().some(({ owner }) => owner === 'player')) throw new Error('The expedition was defeated.');
+        return world.statistics().aliens.nestsDestroyed > 0;
+      });
+    }
+    finish(build('hub', 58, 45));
+    if (strategy === 'contested') {
+      finish(build('defenceTower', 66, 47));
+      finish(build('defenceTower', 66, 49));
+    }
+    const mine = build('ironMine', field.x, field.y);
+    finish(mine);
+    const end = world.tick + (strategy === 'contested' ? 1800 : 600);
+    until(() => {
+      const site = world.building(mine);
+      if (!site) throw new Error('The contested mine did not survive');
+      if (strategy === 'contested' && site.health <= 200) {
+        const repair = world.repairPreview(mine);
+        if (repair && !repair.issue) submit({ type: 'repair', id: mine });
+      }
+      return world.tick >= end;
+    });
+    if (!world.building(mine)) throw new Error('The contested mine did not survive');
+    if (strategy === 'contested') {
+      const extraction = world.building(mine)!;
+      return { world, actions, waits, paybacks, extraction };
+    }
   }
 
   const spaceport = build('spaceport', spaceportAnchor.x, spaceportAnchor.y);
