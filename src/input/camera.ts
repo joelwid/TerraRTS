@@ -18,6 +18,7 @@ export function addCameraControls(scene: Phaser.Scene, bounds: Phaser.Geom.Recta
   const camera = scene.cameras.main;
   const keyboard = scene.input.keyboard!;
   const arrows = keyboard.createCursorKeys();
+  keyboard.removeCapture(Phaser.Input.Keyboard.KeyCodes.SPACE);
   const { W, A, S, D } = keyboard.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
   function constrain() {

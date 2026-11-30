@@ -28,6 +28,7 @@ function zero(): Amounts {
 }
 
 export class Production {
+  private readonly produced = zero();
   private readonly jobs = new Map<number, Job>();
   private readonly history: { tick: number; recipe: Recipe }[] = [];
 
@@ -104,9 +105,14 @@ export class Production {
       job.dueSince = 0;
       job.blocked = false;
       this.history.push({ tick, recipe: job.recipe });
+      for (const resource of RESOURCES) this.produced[resource] += outputs[resource] ?? 0;
       changed = true;
     }
     return changed;
+  }
+
+  totals(): Stock {
+    return { ...this.produced };
   }
 
   overview(isActive: (id: number) => boolean): ProductionOverview {

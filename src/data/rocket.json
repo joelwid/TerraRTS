@@ -1,0 +1,4 @@
+{
+  "assembly": { "seconds": 90, "cost": { "iron": 45, "tools": 30, "chips": 20 } },
+  "preparation": { "seconds": 30, "cost": { "iron": 20, "tools": 15, "chips": 15 } }
+}

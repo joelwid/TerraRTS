@@ -17,12 +17,12 @@ Eight shared unlimited stocks: wood, iron, water, silicon, rations, tools, chips
 | Armory |2x2|15|15|10|0|20|
 | Barracks |3x3|25|20|15|0|25|
 | Defence Tower |1x1|10|25|15|0|20|
-| Spaceport |6x6|100|100|75|25|60|
+| Spaceport |6x6|100|35|25|10|60|
 
 Residence additionally costs 20 rations and 20 water. Start with free Hub and 100 wood, 40 iron, 50 tools, 20 rations, 20 water, zero others. Raw producers output 10/25/40 per minute by level. Blacksmith 1 wood+1 iron ->1 tool; Factory 1 iron+1 silicon ->1 chip; Armory 2 iron ->1 weapon. Refinement outputs 5/12/20 per minute. Use integer batches with time accumulators. No input for raw producers.
 Population levels: residence 10/25/50. Milestones 50 unlock L2 residences/agriculture, 100 L2 mining/refinement/barracks/towers, 200 L3 residences/agriculture, 300 L3 industry/military. Unlocks persist after population loss (proposed). Inactive residences provide no population. Upgrade costs L2/L3: raw 15 wood+20 tools /20 iron+35 tools+10 chips; refinement and barracks 20 iron+20 tools /30 iron+30 tools+10 chips; towers 20 iron+15 tools /30 iron+25 tools+10 chips. Residence L2 10 wood+15 tools+30 rations+30 water; L3 20 wood+25 tools+50 rations+50 water. Proposed upgrade duration 20/30s; production paused; same footprint. Hub/scanner/terraformer/spaceport not upgradeable.
 Refunds proposed: unfinished cancel 100%; ordinary demolition 75% of completed investments (round down), Hub 50%, scanner/terraformer zero, enemy destruction zero. Cancel unfinished upgrade refunds its own cost. Never duplicate refunds.
-Rocket: Spaceport cost above; assembly 150 iron+100 tools+50 chips, 90s; launch prep 50 iron+25 tools+50 chips, 30s; launch wins. Total 100 wood,300 iron,200 tools,125 chips excluding upstream inputs. No population gate. One level-1 factory alone needs 25 min for chips: balance via multiple factories, upgrades or reduced costs. Simulate full build orders before claiming target duration. Rocket timing and strategic balance remain untested.
+Build the Spaceport for the cost above. Rocket assembly costs 45 iron, 30 tools, and 20 chips and takes 90 seconds. Launch preparation costs 20 iron, 15 tools, and 15 chips and takes 30 seconds. Pay when starting each stage. The total direct objective cost is 100 wood, 100 iron, 70 tools, and 45 chips. Launch is available after preparation completes. See the [Milestone 4 playthrough](PLAYTHROUGH.md) for the cost comparison and timing.
 
 ## Milestone 3 basic economy
 
