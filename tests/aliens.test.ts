@@ -30,6 +30,7 @@ describe('nests and defence', () => {
     expect(frontierMap.nestSites.map(({ defenders }) => defenders.length)).toEqual([3, 6, 12]);
     const world = new World(testMap(21), rich);
     expect(world.knownNests()).toEqual([]);
+    expect(world.tileAt({ x: 21, y: 10 })).toMatchObject({ scanned: false, walkable: true });
     expect(world.units()).toEqual([]);
     build(world, 'scanner', 8, 11);
     ticks(world, 50);

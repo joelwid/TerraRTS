@@ -14,6 +14,8 @@ interface Landmark {
   footprint: Readonly<Footprint>;
   height: number;
   colors: Colors;
+  status?: 'construction' | 'upgrade' | 'disconnected';
+  health?: number;
 }
 
 const BUILDING_STYLES: Record<BuildingType, Pick<Landmark, 'height' | 'colors'>> = {
@@ -35,7 +37,7 @@ const BUILDING_STYLES: Record<BuildingType, Pick<Landmark, 'height' | 'colors'>>
 };
 const CRACK_COLORS = { iron: 0xd4d4d4, water: 0x377cf4, silicon: 0xa3e7f4 };
 
-function drawLandmark(graphics: Phaser.GameObjects.Graphics, { footprint, height, colors }: Landmark): void {
+function drawLandmark(graphics: Phaser.GameObjects.Graphics, { footprint, height, colors, status, health }: Landmark): void {
   const [top, right, bottom, left] = diamond(footprint);
   const raise = ({ x, y }: Point) => ({ x, y: y - height });
   const roof = [raise(top), raise(right), raise(bottom), raise(left)];
@@ -46,6 +48,20 @@ function drawLandmark(graphics: Phaser.GameObjects.Graphics, { footprint, height
     graphics.fillStyle(paint[index]!).fillPoints(face, true);
     graphics.lineStyle(1, 0x2e211a, 0.65).strokePoints(face, true);
   });
+  const x = (top.x + bottom.x) / 2;
+  const y = (top.y + bottom.y) / 2 - height;
+  if (status === 'construction') {
+    graphics.lineStyle(3, 0xffcc87).strokePoints([{ x: x - 7, y: y + 3 }, { x, y: y - 4 }, { x: x + 7, y: y + 3 }]);
+  } else if (status === 'upgrade') {
+    graphics.lineStyle(3, 0xffedbb).strokePoints([{ x: x - 7, y: y + 5 }, { x, y: y - 2 }, { x: x + 7, y: y + 5 }]);
+    graphics.strokePoints([{ x: x - 7, y: y - 1 }, { x, y: y - 8 }, { x: x + 7, y: y - 1 }]);
+  } else if (status === 'disconnected') {
+    graphics.lineStyle(3, 0xe4c9b9).lineBetween(x - 6, y - 6, x + 6, y + 6).lineBetween(x - 6, y + 6, x + 6, y - 6);
+  }
+  if (health !== undefined && health < 1) {
+    graphics.fillStyle(0x211917).fillRect(x - 16, y - 18, 32, 5);
+    graphics.fillStyle(0xff8878).fillRect(x - 15, y - 17, 30 * health, 3);
+  }
 }
 
 export function drawColony(
@@ -104,6 +120,8 @@ export function drawObjects(
       footprint: building.footprint,
       height: building.complete ? style.height + (building.level - 1) * 14 : 8,
       colors: building.active ? style.colors : mutedColors,
+      status: !building.complete ? 'construction' : !building.active ? 'disconnected' : building.upgrade ? 'upgrade' : undefined,
+      health: building.health / building.maxHealth,
     });
   }
 

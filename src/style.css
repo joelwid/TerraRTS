@@ -205,3 +205,13 @@ dialog h3 { font-size: .95rem; }
 #combat-notice:empty { display: none; }
 #combat-notice { color: #ffcca4; }
 #repair-cost { color: #d5baa1; font-size: .83rem; }
+
+.build-filter { color: #d5baa1; font-size: .83rem; }
+.build-filter select { margin-left: .35rem; font: inherit; }
+.map-tools { margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 1px solid #604939; }
+#minimap { box-sizing: border-box; width: min(100%, 9rem); height: auto; border: 1px solid #b48d6c; cursor: crosshair; }
+#minimap:focus-visible { outline: 2px solid #f4c084; outline-offset: 2px; }
+.map-tools details { margin-top: .45rem; color: #d5baa1; font-size: .8rem; }
+.map-tools p { margin-bottom: 0; }
+#map-layers label { display: flex; align-items: center; gap: .25rem; }
+#version { color: #c5ad97; font-size: .75rem; font-weight: normal; }

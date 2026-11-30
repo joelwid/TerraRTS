@@ -221,6 +221,8 @@ export class World {
     if (!this.inventory.canPay(UNITS[type].cost)) return 'insufficient-stock';
   }
 
+  get pathSearches() { return this.military.pathSearches; }
+
   statistics() {
     return {
       tick: this.tick,
@@ -253,7 +255,7 @@ export class World {
     const buildingId = this.occupancy.get(index);
     const scanned = this.scanned[index] === 1;
     return {
-      terrain, buildable, walkable: walkable && buildingId === undefined && !this.aliens.occupied(point), buildingId,
+      terrain, buildable, walkable: walkable && buildingId === undefined && (!scanned || !this.aliens.occupied(point)), buildingId,
       scanned, claimed: this.claims[index] === 1, fertile: this.fertile[index] === 1,
       resource: scanned ? deposit?.resource : undefined,
     };

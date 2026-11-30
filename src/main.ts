@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import manifest from '../package.json';
+import { MapKnowledge } from './render/map-knowledge';
 import { BUILDINGS, type BuildingType } from './data/buildings';
 import frontier from './data/frontier.json';
 import { loadMap } from './data/map';
@@ -19,6 +21,7 @@ import './style.css';
 
 const map = loadMap(frontier);
 const viewport = document.querySelector<HTMLElement>('#world')!;
+document.querySelector('#version')!.textContent = `v${manifest.version}`;
 document.querySelector('#map-name')!.textContent = map.name;
 
 function outline(graphics: Phaser.GameObjects.Graphics, footprint: Footprint | undefined, color: number) {
@@ -42,6 +45,7 @@ class FrontierScene extends Phaser.Scene {
   private dragStart?: Point;
   private readonly dragBox = document.querySelector<HTMLElement>('#drag-box')!;
   private territory!: Phaser.GameObjects.Graphics;
+  private mapKnowledge!: MapKnowledge;
   private objects!: Phaser.GameObjects.Graphics;
   private hover!: Phaser.GameObjects.Graphics;
   private selection!: Phaser.GameObjects.Graphics;
@@ -63,6 +67,7 @@ class FrontierScene extends Phaser.Scene {
     drawTerrain(this, map);
     this.territory = this.add.graphics().setDepth(-1);
     this.objects = this.add.graphics();
+    this.mapKnowledge = new MapKnowledge(map, camera, this.add.graphics().setDepth(-0.75));
     this.selection = this.add.graphics().setDepth(1);
     this.destinations = this.add.graphics().setDepth(-0.5);
     this.hover = this.add.graphics().setDepth(2);
@@ -119,7 +124,7 @@ class FrontierScene extends Phaser.Scene {
     });
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, () => this.clearDrag());
     this.input.keyboard!.on('keydown-A', (event: KeyboardEvent) => {
-      if (this.matchHud.playing && !event.repeat && this.unitIds.size) this.toggleAttackMove();
+      if (this.matchHud.playing && !event.repeat && !this.mapControlFocused() && this.unitIds.size) this.toggleAttackMove();
     });
     this.input.keyboard!.on('keydown-SPACE', (event: KeyboardEvent) => {
       if (!event.repeat && (event.target === document.body || event.target === viewport)) {
@@ -167,7 +172,10 @@ class FrontierScene extends Phaser.Scene {
       if (this.plan) this.refreshHover();
     }
 
-    this.pan(deltaMs, this.unitIds.size === 0);
+    if (!this.mapControlFocused()) {
+      this.pan(deltaMs, this.unitIds.size === 0);
+    }
+    this.mapKnowledge.render(this.world);
     const tile = this.pointerInside
       ? pickTile(screenToWorld(this.cameras.main, this.input.activePointer), map)
       : undefined;
@@ -175,6 +183,10 @@ class FrontierScene extends Phaser.Scene {
       this.hovered = tile;
       this.refreshHover();
     }
+  }
+
+  private mapControlFocused(): boolean {
+    return document.activeElement?.matches('#minimap, select, input') ?? false;
   }
 
   private unitsWerePresent = false;
