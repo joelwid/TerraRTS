@@ -48,3 +48,22 @@ The 18-unit stress case used three simultaneous recruitment queues, eight concur
 | Indexed occupancy per search | 3.05 s | 0.066 ms | 0.896 ms | 45.302 ms | 91.412 ms |
 
 The p99 spikes still matter when several units replan in the same tick. The benchmark reports search counts and tick time separately because commands can also run path searches.
+
+## F-003 Blacksmith construction cost
+
+The Blacksmith now costs 15 wood and 10 iron to build, saving five tools per placement. The table above records the Milestone 8 release run. The strategy entries in [benchmark results](../benchmarks/results.json) record the F-003 rerun. The same build orders completed all ten launch scenarios and the defended extraction checkpoint.
+
+| Route | Milestone 8 | F-003 |
+| --- | ---: | ---: |
+| A Economic rush | 17:57 | 17:14 |
+| B Mixed development | 29:32 | 28:32 |
+| C Horizontal expansion | 28:03 | 27:03 |
+| D Compact vertical / H Peaceful victory | 28:14 | 27:52.8 |
+| E Earlier vertical timing | 23:14 | 22:20 |
+| F Military expansion | 25:43.1 | 25:03.1 |
+| G Defended extraction | 21:06 | 20:08 |
+| I Poor opening recovery | 18:14 | 17:31 |
+| J Shortage recovery | 18:20 | 17:35 |
+| K Hub loss and reclamation | 19:27 | 18:44 |
+
+The defended mine produced 30 iron with one repair while the nest remained active.

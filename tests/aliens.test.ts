@@ -253,7 +253,7 @@ describe('nests and defence', () => {
 });
 
 describe('Frontier Basin routes', () => {
-  it.each([['horizontal', 16830], ['compact', 16940], ['mixed', 17720], ['optimized', 10770]] as const)(
+  it.each([['horizontal', 16230], ['compact', 16728], ['mixed', 17120], ['optimized', 10340]] as const)(
     '%s still launches without defences at tick %i', (plan, tick) => {
       const { world, actions } = playEconomicMatch(plan);
       expect(world.won).toBe(true);

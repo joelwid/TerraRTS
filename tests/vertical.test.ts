@@ -218,7 +218,7 @@ describe('economic routes', () => {
     expect(world.tick).toBeLessThanOrEqual(30 * TICKS_PER_MINUTE);
     const { population, hubs, upgradesCompleted } = world.statistics();
     if (strategy === 'horizontal') {
-      expect(world.tick).toBe(16830);
+      expect(world.tick).toBe(16230);
       expect([population, hubs, upgradesCompleted]).toEqual([0, 4, 0]);
     } else if (strategy === 'optimized') {
       expect(world.tick).toBeGreaterThanOrEqual(15 * TICKS_PER_MINUTE);
