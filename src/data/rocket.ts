@@ -1,4 +1,4 @@
-import { TICK_MS } from '../sim/clock';
+import { economicDuration } from '../sim/economy-speed';
 import raw from './rocket.json';
 import { amounts, positiveInteger, record } from './validation';
 
@@ -8,7 +8,7 @@ export type RocketStage = typeof ROCKET_STAGES[number];
 function stage(value: unknown, name: RocketStage) {
   const entry = record(value, name);
   return Object.freeze({
-    duration: positiveInteger(entry.seconds, name + ' seconds') * 1000 / TICK_MS,
+    duration: economicDuration(positiveInteger(entry.seconds, name + ' seconds')),
     cost: amounts(entry.cost, name + ' cost'),
   });
 }

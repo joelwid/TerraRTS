@@ -1,4 +1,5 @@
-import { TICK_MS, TICKS_PER_MINUTE } from '../sim/clock';
+import { ECONOMY_SPEED, economicDuration } from '../sim/economy-speed';
+import { TICKS_PER_MINUTE } from '../sim/clock';
 import type { Size } from '../sim/grid';
 import type { Cost } from '../sim/inventory';
 import { amounts, positiveInteger, record } from './validation';
@@ -37,7 +38,7 @@ function loadRecipe(value: unknown, kind: BuildingType): Recipe {
   const inputs = amounts(entry.inputs, `${kind} inputs`);
   const outputs = amounts(entry.outputs, `${kind} outputs`);
   if (Object.keys(outputs).length === 0) throw new Error(`Missing outputs for ${kind}`);
-  return Object.freeze({ batchesPerMinute, interval: TICKS_PER_MINUTE / batchesPerMinute, inputs, outputs });
+  return Object.freeze({ batchesPerMinute: batchesPerMinute * ECONOMY_SPEED, interval: TICKS_PER_MINUTE / batchesPerMinute, inputs, outputs });
 }
 
 function loadDefinition(value: unknown, kind: BuildingType): BuildingDefinition {
@@ -58,7 +59,7 @@ function loadDefinition(value: unknown, kind: BuildingType): BuildingDefinition 
   const infrastructure = kind === 'hub' || kind === 'scanner' || kind === 'terraformer';
   return Object.freeze({
     name, width, height, deposit, fertile: fertile === true, demolitionRefund,
-    duration: positiveInteger(entry.seconds, `${kind} duration`) * (1000 / TICK_MS),
+    duration: economicDuration(positiveInteger(entry.seconds, `${kind} duration`)),
     radius: infrastructure ? positiveInteger(entry.radius, `${kind} radius`) : undefined,
     cost: amounts(entry.cost, `${kind} cost`),
     production: entry.production === undefined ? undefined : loadRecipe(entry.production, kind),
