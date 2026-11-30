@@ -9,7 +9,7 @@ Implement in ascending ID order unless the owner explicitly approves a different
 | ID | Feature | Priority | Status | Target release | Dependencies |
 | --- | --- | --- | --- | --- | --- |
 | [F-001](features/F-001-economic-speed.md) | Accelerate economic simulation | TBD | Ready | v0.2 | — |
-| [F-002](features/F-002-forestry-cost.md) | Remove wood from Forestry construction costs | TBD | Ready | v0.2 | — |
+| [F-002](features/F-002-forestry-cost.md) | Remove wood from Forestry construction costs | TBD | In review | v0.2 | — |
 | [F-003](features/F-003-blacksmith-cost.md) | Remove tools from Blacksmith construction costs | TBD | Ready | v0.2 | — |
 | [F-004](features/F-004-agriculture-footprint.md) | Reduce agricultural footprints to 3×3 | TBD | Ready | v0.2 | — |
 | [F-005](features/F-005-outposts.md) | Introduce Outposts and replace starting Hub | TBD | Proposed | v0.2 | — |
