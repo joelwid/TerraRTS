@@ -1,10 +1,10 @@
 # F-001 — Accelerate economic simulation
 
-- Status: Ready
+- Status: Done
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
-- PR: —
+- PR: [#9](https://github.com/joelwid/TerraRTS/pull/9)
 
 ## Player feedback / motivation
 
@@ -20,10 +20,10 @@ Implement only this ticket. Preserve unrelated mechanics and keep the game playa
 
 ## Acceptance criteria
 
-- [ ] Test old 40 iron/4 min becomes 2 min at 1× and 1 min at 2×; movement and combat unchanged at 1× and doubled at 2×; pause freezes progress; recipes preserve ratios.
-- [ ] Regression tests cover changed behavior.
-- [ ] Typecheck, tests and build pass; relevant benchmarks updated and run.
-- [ ] Relevant design docs and backlog index updated.
+- [x] Test old 40 iron/4 min becomes 2 min at 1× and 1 min at 2×; movement and combat unchanged at 1× and doubled at 2×; pause freezes progress; recipes preserve ratios.
+- [x] Regression tests cover changed behavior.
+- [x] Typecheck, tests and build pass; relevant benchmarks updated and run.
+- [x] Relevant design docs and backlog index updated.
 
 ## Open questions
 
@@ -35,4 +35,8 @@ Read AGENTS.md and relevant docs. Owner-approved ticket behavior supersedes olde
 
 ## Verification and outcome
 
-Pending implementation.
+- Owner playtest completed.
+- A completed Iron Mine produced 40 iron in two wall-clock minutes at 1× and one minute at 2×. Tests checked the pause boundary, recipe stock ratios, and equivalent movement and damage at equal simulation time.
+- `npm run typecheck`, `npm test` (97 tests), and `npm run build` passed. Vite reported the existing Phaser chunk-size warning.
+- `npm run benchmark -- /tmp/f001-results.json` completed all 11 strategy scenarios and the combat checks. The defended mine produced 60 iron in three minutes with one repair. [Benchmark comparison](../../docs/BALANCING.md#f-001-v02-benchmark)
+- Chromium smoke-tested the production build. It verified the Iron Mine tooltip, construction and output at 1×, faster output at 2×, and a frozen clock on pause. The smoke test ended after the opening mine check.

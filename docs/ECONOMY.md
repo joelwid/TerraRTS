@@ -1,4 +1,9 @@
 # Economy and balancing seeds
+
+## v0.2 economic pacing (F-001)
+
+At 1×, a completed level-1 Iron Mine produces 20 iron per minute. It yields 40 iron in two minutes of operation, or one wall-clock minute at 2×. Construction takes 10 simulation seconds. Other producers complete twice as many batches per simulation minute, with the same materials consumed and produced in each batch. The build menu and upgrade previews show durations and rates at 1×. The milestone figures below describe the v0.1 baseline.
+
 Eight shared unlimited stocks: wood, iron, water, silicon, rations, tools, chips, weapons. Population separate. Automatic production, atomic input/output batches, no negative stock; pause on shortages and resume automatically. Manual production pause. Stable deterministic allocation order; avoid starvation where possible. All costs upfront; parallel construction; occupied immediately; operational on completion.
 
 | Building | Footprint | Wood | Iron | Tools | Chips | Seconds |
@@ -6,7 +11,7 @@ Eight shared unlimited stocks: wood, iron, water, silicon, rations, tools, chips
 | Hub | 3x3 |60|30|30|0|30|
 | Terraformer |1x1|10|0|5|0|10|
 | Geo Scanner |1x1|5|0|2|0|5|
-| Forestry |4x4|10|0|5|0|15|
+| Forestry |4x4|0|0|5|0|15|
 | Farm |4x4|10|0|5|0|15|
 | Iron Mine |2x2|15|0|5|0|20|
 | Water Tower |2x2|10|0|5|0|15|
@@ -43,7 +48,7 @@ The base economy requires 50 wood, 10 iron and 15 tools from the starting stock.
 3. Add a Water Tower at (50, 49). Place a Terraformer at (49, 51), then a Farm at (45, 50).
 4. As materials accumulate, place and complete northward Hubs at (46, 41), (46, 35), and (48, 29). Add a second Iron Mine at (51, 31), a Silicon Mine at (46, 28), a Factory at (49, 52), and an Armory at (52, 47).
 
-With this layout, the two Iron Mines supply 20 iron per minute, matching the combined refiner demand. Every other stock grows at steady state. The tests cover a Hub-first opening that waits for wood, and a zero-wood detour that funds Forestry with the expansion Hub’s demolition refund. The HUD shows the remaining starter costs. For expansion, manually pause processors when their inputs are needed for construction. Retaining a way to rebuild essential producers still matters if stocks are deliberately spent on nonrefundable buildings.
+With this layout, the two Iron Mines supply 20 iron per minute, matching the combined refiner demand. Every other stock grows at steady state. The tests cover a Hub-first opening that waits for wood, and a zero-wood opening that builds Forestry directly for five tools and resumes Blacksmith production. Forestry still needs fully fertile land. Preparing it with a Terraformer costs 10 wood and 5 tools, so a zero-wood recovery still needs a previously prepared site and five available tools. The HUD shows the remaining starter costs. For expansion, manually pause processors when their inputs are needed for construction. Retaining a way to rebuild essential producers still matters if stocks are deliberately spent on nonrefundable buildings.
 
 ### Verification
 

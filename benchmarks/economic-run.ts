@@ -73,8 +73,8 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
     }
     gather(`upgrade ${world.building(id)!.type}`, preview.cost, true);
     const type = world.building(id)!.type;
-    if (type === 'forestry') watchPayback(id, 'Forestry upgrade · marginal wood', preview.cost.wood!, 10);
-    if (type === 'ironMine') watchPayback(id, 'Iron mine upgrade · marginal iron equivalent of tools', preview.cost.tools!, 10);
+    if (type === 'forestry') watchPayback(id, 'Forestry upgrade · marginal wood', preview.cost.wood!, BUILDINGS.forestry.production!.batchesPerMinute);
+    if (type === 'ironMine') watchPayback(id, 'Iron mine upgrade · marginal iron equivalent of tools', preview.cost.tools!, BUILDINGS.ironMine.production!.batchesPerMinute);
     submit({ type: 'upgrade', id, level: preview.level });
     until(() => world.building(id)?.level === preview.level);
   }

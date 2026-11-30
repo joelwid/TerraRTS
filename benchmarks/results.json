@@ -1353,5 +1353,285 @@
       },
       "nestHealth": 1000
     }
-  ]
+  ],
+  "f001": {
+    "strategies": [
+      {
+        "scenario": "A Economic rush",
+        "strategy": "optimized",
+        "outcome": "victory",
+        "tick": 5385,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          }
+        ],
+        "pathSearches": 14238,
+        "tickMilliseconds": {
+          "samples": 5385,
+          "median": 0.030747000000019398,
+          "p95": 0.10389699999996083,
+          "p99": 0.18413700000007793,
+          "max": 27.809751000000006
+        }
+      },
+      {
+        "scenario": "B Mixed development",
+        "strategy": "mixed",
+        "outcome": "victory",
+        "tick": 8860,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          },
+          {
+            "goal": "Forestry upgrade · marginal wood",
+            "ticks": 448
+          }
+        ],
+        "pathSearches": 23436,
+        "tickMilliseconds": {
+          "samples": 8860,
+          "median": 0.03809799999999086,
+          "p95": 0.10379600000010214,
+          "p99": 0.17592599999989034,
+          "max": 23.79033000000004
+        }
+      },
+      {
+        "scenario": "C Horizontal expansion",
+        "strategy": "horizontal",
+        "outcome": "victory",
+        "tick": 8415,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          }
+        ],
+        "pathSearches": 22176,
+        "tickMilliseconds": {
+          "samples": 8415,
+          "median": 0.026020000000016807,
+          "p95": 0.06502799999998388,
+          "p99": 0.1226449999999204,
+          "max": 3.7163550000000214
+        }
+      },
+      {
+        "scenario": "D Compact vertical",
+        "strategy": "compact",
+        "outcome": "victory",
+        "tick": 8470,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          },
+          {
+            "goal": "Forestry upgrade · marginal wood",
+            "ticks": 448
+          },
+          {
+            "goal": "Iron mine upgrade · marginal iron equivalent of tools",
+            "ticks": 556
+          }
+        ],
+        "pathSearches": 22386,
+        "tickMilliseconds": {
+          "samples": 8470,
+          "median": 0.031306999999969776,
+          "p95": 0.06912499999998545,
+          "p99": 0.11130700000012439,
+          "max": 0.5364680000002409
+        }
+      },
+      {
+        "scenario": "E Optimized vertical",
+        "strategy": "vertical",
+        "outcome": "victory",
+        "tick": 6970,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          },
+          {
+            "goal": "Forestry upgrade · marginal wood",
+            "ticks": 448
+          }
+        ],
+        "pathSearches": 18459,
+        "tickMilliseconds": {
+          "samples": 6970,
+          "median": 0.03258899999991627,
+          "p95": 0.07007599999997183,
+          "p99": 0.11326099999996586,
+          "max": 0.4993620000000192
+        }
+      },
+      {
+        "scenario": "F Military expansion",
+        "strategy": "military",
+        "outcome": "victory",
+        "tick": 7991,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          },
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          }
+        ],
+        "pathSearches": 20015,
+        "tickMilliseconds": {
+          "samples": 7991,
+          "median": 0.03265899999996691,
+          "p95": 0.09382099999993443,
+          "p99": 0.19510400000035588,
+          "max": 3.2696149999997033
+        }
+      },
+      {
+        "scenario": "G Defended extraction",
+        "strategy": "contested",
+        "outcome": "checkpoint",
+        "tick": 7230,
+        "extraction": 60,
+        "repairs": 1,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          },
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          }
+        ],
+        "pathSearches": 18331,
+        "tickMilliseconds": {
+          "samples": 7230,
+          "median": 0.03436099999998987,
+          "p95": 0.0809319999998479,
+          "p99": 0.13355100000035236,
+          "max": 1.061258999999609
+        }
+      },
+      {
+        "scenario": "H Peaceful victory",
+        "strategy": "compact",
+        "outcome": "victory",
+        "tick": 8470,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          },
+          {
+            "goal": "Forestry upgrade · marginal wood",
+            "ticks": 448
+          },
+          {
+            "goal": "Iron mine upgrade · marginal iron equivalent of tools",
+            "ticks": 556
+          }
+        ],
+        "pathSearches": 22386,
+        "tickMilliseconds": {
+          "samples": 8470,
+          "median": 0.037295999999969354,
+          "p95": 0.07777699999996912,
+          "p99": 0.11681600000019898,
+          "max": 0.5945050000000265
+        }
+      },
+      {
+        "scenario": "I Poor opening recovery",
+        "strategy": "poor-opening",
+        "outcome": "victory",
+        "tick": 5470,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          }
+        ],
+        "pathSearches": 14469,
+        "tickMilliseconds": {
+          "samples": 5470,
+          "median": 0.030606999999690743,
+          "p95": 0.0699360000003253,
+          "p99": 0.11256999999977779,
+          "max": 0.6422890000003463
+        }
+      },
+      {
+        "scenario": "J Shortage recovery",
+        "strategy": "shortage",
+        "outcome": "victory",
+        "tick": 5650,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          }
+        ],
+        "pathSearches": 14931,
+        "tickMilliseconds": {
+          "samples": 5650,
+          "median": 0.03061600000000908,
+          "p95": 0.06992499999978463,
+          "p99": 0.10417800000004718,
+          "max": 0.6809169999996811
+        }
+      },
+      {
+        "scenario": "K Territory recovery",
+        "strategy": "reclaim",
+        "outcome": "victory",
+        "tick": 5835,
+        "repairs": 0,
+        "paybacks": [
+          {
+            "goal": "Second iron mine · iron equivalent of construction tools",
+            "ticks": 250
+          }
+        ],
+        "pathSearches": 15435,
+        "tickMilliseconds": {
+          "samples": 5835,
+          "median": 0.030677000000650878,
+          "p95": 0.07331100000010338,
+          "p99": 0.1636369999996532,
+          "max": 0.9237329999996291
+        }
+      }
+    ],
+    "stress": {
+      "tick": 1245,
+      "recruited": 18,
+      "pathSearches": 3101,
+      "tickMilliseconds": {
+        "samples": 1245,
+        "median": 0.07549399999970774,
+        "p95": 0.2219150000000809,
+        "p99": 1.0347099999999045,
+        "max": 26.031043999999383
+      }
+    }
+  }
 }
