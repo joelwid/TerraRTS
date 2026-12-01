@@ -25,6 +25,17 @@ function step(world: World, ticks: number): void {
 }
 
 describe('economy placement', () => {
+  it('builds a Blacksmith with zero tools and debits exactly 15 wood and 10 iron', () => {
+    const stock = { ...STARTING_STOCK, wood: 15, iron: 10, tools: 0 };
+    const world = new World(map, stock);
+
+    expect(world.preview('blacksmith', smith).issue).toBeUndefined();
+    const id = place(world, 'blacksmith', smith);
+    expect(world.stock()).toEqual({ ...stock, wood: 0, iron: 0 });
+    step(world, 200);
+    expect(world.building(id)?.complete).toBe(true);
+  });
+
   it('accepts only the complete matching deposit and handles adjacent deposit IDs', () => {
     const adjacent = { id: 'neighbor', resource: 'iron', x: 40, y: 47, width: 2, height: 2 };
     const world = new World(loadMap({ ...frontier, deposits: [...frontier.deposits, adjacent] }));
@@ -99,13 +110,13 @@ describe('batch production', () => {
     place(world, 'ironMine', iron);
     step(world, 110);
     expect(world.building(blacksmith)?.production?.status).toBe('shortage');
-    expect(world.stock()).toMatchObject({ wood: 10, iron: 0, tools: 10 });
-    expect(world.productionOverview()).toMatchObject({ gross: { tools: 10 }, actual: { tools: 0 }, net: { iron: 0 } });
-    step(world, 19);
-    expect(world.stock()).toMatchObject({ wood: 10, iron: 0, tools: 10 });
+    expect(world.stock()).toMatchObject({ wood: 10, iron: 0, tools: 15 });
+    expect(world.productionOverview()).toMatchObject({ gross: { tools: 5 }, actual: { tools: 0 }, net: { iron: 0 } });
+    step(world, 39);
+    expect(world.stock()).toMatchObject({ wood: 10, iron: 0, tools: 15 });
     world.step();
     expect(world.building(blacksmith)?.production?.status).toBe('running');
-    expect(world.stock()).toMatchObject({ wood: 9, iron: 0, tools: 11 });
+    expect(world.stock()).toMatchObject({ wood: 9, iron: 0, tools: 16 });
     expect(world.productionOverview()).toMatchObject({
       actual: { iron: 1, tools: 1 }, consumed: { iron: 1, wood: 1 }, net: { iron: 0, wood: -1 },
     });
@@ -144,10 +155,10 @@ describe('batch production', () => {
     step(world, 115);
     expect(world.building(first)?.production?.status).toBe('running');
     expect(world.building(second)?.production?.status).toBe('shortage');
-    expect(world.stock()).toMatchObject({ iron: 0, tools: 36 });
-    step(world, 15);
+    expect(world.stock()).toMatchObject({ iron: 0, tools: 46 });
+    step(world, 30);
     expect(world.building(second)?.production?.status).toBe('running');
-    expect(world.stock()).toMatchObject({ iron: 0, tools: 37 });
+    expect(world.stock()).toMatchObject({ iron: 0, tools: 47 });
   });
 
   it('lets an older larger batch accumulate input without charging partial stock', () => {

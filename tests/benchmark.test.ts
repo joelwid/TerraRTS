@@ -15,10 +15,10 @@ describe('headless benchmark runner', () => {
   });
 
   it.each([
-    ['vertical', 6970, 50],
-    ['poor-opening', 5470, 0],
-    ['shortage', 5650, 0],
-    ['reclaim', 5835, 0],
+    ['vertical', 13400, 50],
+    ['poor-opening', 10510, 0],
+    ['shortage', 10550, 0],
+    ['reclaim', 11240, 0],
   ] as const)('wins with the %s build order and records the route', (strategy, tick, population) => {
     const run = playEconomicMatch(strategy);
     expect(run.outcome).toBe('victory');

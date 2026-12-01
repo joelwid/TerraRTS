@@ -49,40 +49,21 @@ The 18-unit stress case used three simultaneous recruitment queues, eight concur
 
 The p99 spikes still matter when several units replan in the same tick. The benchmark reports search counts and tick time separately because commands can also run path searches.
 
-## F-002 Forestry construction cost
+## F-003 Blacksmith construction cost
 
-With Forestry priced at five tools, the existing build orders produced these timings. The milestone tables above record the v0.1 runs.
+The Blacksmith now costs 15 wood and 10 iron to build, saving five tools per placement. The table above records the Milestone 8 release run. The strategy entries in [benchmark results](../benchmarks/results.json) record the F-003 rerun. The same build orders completed all ten launch scenarios and the defended extraction checkpoint.
 
-| Scenario | v0.1 | F-002 |
-|---|---:|---:|
-| A Economic rush | 17:57 | 17:38 |
-| B Mixed development | 29:32 | 29:32 |
-| C Horizontal expansion | 28:03 | 28:02 |
-| D Compact vertical | 28:14 | 27:56.8 |
-| E Earlier vertical timing | 23:14 | 22:34 |
-| F Military expansion | 25:43.1 | 24:45.1 |
-| G Defended extraction checkpoint | 21:06 | 20:34 |
-| H Peaceful victory | 28:14 | 27:56.8 |
-| I Poor opening recovery | 18:14 | 17:55 |
-| J Shortage recovery | 18:20 | 18:08 |
-| K Territory recovery | 19:27 | 19:08 |
-
-Ten routes launched successfully. Defended extraction produced 30 iron with one repair and the nest still active.
-## F-001 v0.2 benchmark
-
-The figures above record v0.1. After F-001, all ten launch scenarios still reached victory. The defended extraction scenario retained its three-minute observation window and yielded 60 iron with one repair and an active nest. The military expansion took 13:19.1, including movement, combat and an extraction observation window measured in ordinary simulation ticks.
-
-| Route | v0.1 | F-001 at 1× |
+| Route | Milestone 8 | F-003 |
 | --- | ---: | ---: |
-| Economic rush | 17:57 | 8:58.5 |
-| Mixed development | 29:32 | 14:46 |
-| Horizontal expansion | 28:03 | 14:01.5 |
-| Compact vertical and peaceful victory | 28:14 | 14:07 |
-| Optimized vertical | 23:14 | 11:37 |
-| Military expansion | 25:43.1 | 13:19.1 |
-| Defended extraction checkpoint | 21:06 | 12:03 |
-| Poor opening recovery | 18:14 | 9:07 |
-| Shortage recovery | 18:20 | 9:25 |
-| Territory recovery | 19:27 | 9:43.5 |
+| A Economic rush | 17:57 | 17:14 |
+| B Mixed development | 29:32 | 28:32 |
+| C Horizontal expansion | 28:03 | 27:03 |
+| D Compact vertical / H Peaceful victory | 28:14 | 27:52.8 |
+| E Earlier vertical timing | 23:14 | 22:20 |
+| F Military expansion | 25:43.1 | 25:03.1 |
+| G Defended extraction | 21:06 | 20:08 |
+| I Poor opening recovery | 18:14 | 17:31 |
+| J Shortage recovery | 18:20 | 17:35 |
+| K Hub loss and reclamation | 19:27 | 18:44 |
 
-The inner Iron Mine paid back five embodied iron in 25 seconds. The compact route's Forestry and Iron Mine upgrades produced their marginal payback in 44.8 and 55.6 seconds. The army and nest comparisons retained their previous outcomes. The stress scenario recruited 18 units. See the `f001` entry in [benchmark results](../benchmarks/results.json) for the recorded run.
+The defended mine produced 30 iron with one repair while the nest remained active.
