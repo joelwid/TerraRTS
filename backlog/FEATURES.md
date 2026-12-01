@@ -11,7 +11,7 @@ Ascending ID order is recommended. Explicitly assigned Ready features with no de
 | [F-001](features/F-001-economic-speed.md) | Accelerate economic simulation | TBD | Done | v0.2 | — |
 | [F-002](features/F-002-forestry-cost.md) | Remove wood from Forestry construction costs | TBD | Done | v0.2 | — |
 | [F-003](features/F-003-blacksmith-cost.md) | Remove tools from Blacksmith construction costs | TBD | Done | v0.2 | — |
-| [F-004](features/F-004-agriculture-footprint.md) | Reduce agricultural footprints to 3×3 | TBD | Ready | v0.2 | — |
+| [F-004](features/F-004-agriculture-footprint.md) | Reduce agricultural footprints to 3×3 | TBD | In review | v0.2 | — |
 | [F-005](features/F-005-outposts.md) | Introduce Outposts and replace starting Hub | TBD | Proposed | v0.2 | — |
 | [F-006](features/F-006-partial-overlap.md) | Allow partially overlapping territory expansion | TBD | Ready | v0.2 | F-005 |
 | [F-007](features/F-007-command-survival.md) | Revise territory connectivity and defeat conditions | TBD | Ready | v0.2 | F-005 |

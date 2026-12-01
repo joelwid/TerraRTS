@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BUILDINGS, type BuildingType } from '../src/data/buildings';
 import frontier from '../src/data/frontier.json';
 import { loadMap } from '../src/data/map';
-import { SimulationClock, TICKS_PER_MINUTE } from '../src/sim/clock';
-import type { Point } from '../src/sim/grid';
+import { TICKS_PER_MINUTE } from '../src/sim/clock';
+import { footprintTiles, type Point } from '../src/sim/grid';
 import { Inventory, RESOURCES, STARTING_STOCK } from '../src/sim/inventory';
 import { Production } from '../src/sim/production';
 import { World } from '../src/sim/world';
@@ -56,18 +56,33 @@ describe('economy placement', () => {
     expect(world.preview('ironMine', iron).issue).toBe('occupied');
   });
 
-  it('requires all sixteen agriculture tiles to be fertile', () => {
-    const world = new World(map);
-    expect(world.preview('forestry', forestry).issue).toBe('requires-fertile-soil');
-    const id = place(world, 'terraformer', terraformer);
+  it.each(['forestry', 'farm'] as const)('places %s on exactly nine valid tiles', (building) => {
+    const outsidePlot = { x: 45, y: 42, width: 1, height: 1 };
+    const world = new World(loadMap({ ...frontier, nestSites: [], rock: [...frontier.rock, outsidePlot] }));
+    const footprint = { ...forestry, width: 3, height: 3 };
+
+    function rejects(anchor: Point, issue: string) {
+      expect(world.preview(building, anchor).issue).toBe(issue);
+      expect(world.execute({ type: 'place', building, anchor })).toEqual({ ok: false, issue });
+    }
+
+    rejects(forestry, 'requires-fertile-soil');
+    rejects({ x: 39, y: 45 }, 'unclaimed');
+    const terraformerId = place(world, 'terraformer', terraformer);
     step(world, 100);
-    world.execute({ type: 'demolish', id });
-    expect(world.tileAt({ x: 42, y: 42 })?.fertile).toBe(true);
-    expect(world.tileAt({ x: 45, y: 41 })?.fertile).toBe(true);
-    expect(world.tileAt({ x: 44, y: 41 })?.fertile).toBe(false);
-    expect(world.preview('farm', { x: 44, y: 41 }).issue).toBe('requires-fertile-soil');
-    expect(world.preview('forestry', forestry).issue).toBeUndefined();
-    expect(world.preview('farm', forestry).issue).toBeUndefined();
+    world.execute({ type: 'demolish', id: terraformerId });
+
+    rejects({ x: 44, y: 41 }, 'unbuildable');
+    rejects({ x: 40, y: 46 }, 'requires-fertile-soil');
+    expect(world.preview(building, forestry)).toMatchObject({ footprint });
+    expect(world.preview(building, forestry).issue).toBeUndefined();
+    const id = place(world, building, forestry);
+    expect(world.building(id)?.footprint).toEqual(footprint);
+    for (const tile of footprintTiles(footprint)) {
+      expect(world.tileAt(tile)?.buildingId).toBe(id);
+    }
+    expect(world.tileAt(outsidePlot)?.buildingId).toBeUndefined();
+    rejects(forestry, 'occupied');
   });
 });
 

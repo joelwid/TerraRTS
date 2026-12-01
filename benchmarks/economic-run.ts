@@ -146,7 +146,7 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
     terra.forEach(finish);
     const wood = build('forestry', 42, 42);
     build('forestry', 49, 51);
-    const farm = build('farm', 45, 50);
+    const farm = build('farm', 46, 50);
     smiths.push(compact ? build('blacksmith', 49, 41) : build('blacksmith', 53, 50));
     finish(build('terraformer', 51, 47));
     build('forestry', 50, 43);
