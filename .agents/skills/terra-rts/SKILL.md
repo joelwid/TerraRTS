@@ -11,8 +11,8 @@ Accept `implement F-001` or `implement B-001` with this skill. For `integrate`, 
 
 ## 1. Preflight
 
-- Read root AGENTS.md, backlog/README.md, the relevant backlog index, assigned ticket and all project design/architecture/testing docs.
-- Locate the unique Markdown file under backlog/features/ or backlog/bugs/ by ID. Use the individual ticket as the authoritative source of status, priority, dependencies and acceptance criteria; indexes are navigation only.
+- Read root AGENTS.md, backlog/README.md, assigned ticket and all project design/architecture/testing docs.
+- Locate the unique Markdown file under backlog/features/ or backlog/bugs/ by ID. Use the individual ticket as the authoritative source of status, priority, dependencies and acceptance criteria.
 - Require Ready status and all listed dependencies Done and merged. Ascending feature IDs are a recommended sequence, not a gate for dependency-free features. An explicitly assigned Ready feature with no dependencies may be implemented immediately, even while lower-numbered tickets are unfinished or running in parallel; do not ask for additional confirmation solely because of its ID. For features with dependencies, retain the approved sequence unless the owner explicitly permits deviation, and always require dependencies Done and merged.
 - Check current branch, working tree, latest main and existing branches/PRs for overlapping work. Preserve unrelated user changes; stop if safe isolation is impossible.
 - If Proposed, blocked, already implemented, or materially ambiguous, report the blocker and ask for clarification. Do not silently choose mechanics or balance values. An explicit owner decision may resolve a question; record it before proceeding.
@@ -31,7 +31,7 @@ Accept `implement F-001` or `implement B-001` with this skill. For `integrate`, 
 ## Minimal changes and parallel implementation
 
 - Assume independent tickets may be implemented concurrently. Modify only files necessary for the assigned behavior and verification.
-- Never edit shared backlog indexes (FEATURES.md, BUGS.md), AGENTS.md, SKILL.md, other tickets or release summaries in an implementation PR. Legacy ticket instructions requiring index synchronization are superseded by this workflow.
+- Never edit AGENTS.md, SKILL.md, other tickets or release summaries in an implementation PR. Legacy ticket instructions requiring index synchronization are superseded: the indexes have been removed. Do not recreate them.
 - Prefer focused new test files following existing conventions. Modify shared tests, helpers and fixtures only when their behavior or compatibility actually requires it; avoid reorganizing existing suites.
 - Run relevant existing benchmarks without rewriting recorded baselines merely because results change. Record results in the assigned ticket and PR. Change benchmark scenarios, assertions or code only when required for correctness or compatibility; do not weaken checks to hide regressions. Add focused benchmark coverage if necessary.
 - Avoid unrelated cleanup, formatting, refactors and generated outputs. Review every changed file and remove unnecessary edits. Report unavoidable shared-file changes and potential conflicts.
@@ -63,6 +63,6 @@ Report ticket ID, branch, PR link (if created), implemented behavior, actual ver
 Run only on explicit owner request, preferably after a batch of related PRs has merged. Do not select or implement new features or bugs. Confirm the intended batch or use the merged changes since the last integration if unambiguous; ask if scope is unclear.
 
 - Start a separate integration branch from current main; check concurrent work and avoid overlapping active PRs.
-- Review merged tickets and their combined behavior. Reconcile affected design/release documentation, maintain navigation links if needed, and refresh benchmark baselines with actual measured results and explanations. Never silently change balance targets or acceptance criteria.
+- Review merged tickets and their combined behavior. Reconcile affected design/release documentation, and refresh benchmark baselines with actual measured results and explanations. Never silently change balance targets or acceptance criteria.
 - Run typecheck, full tests, build, relevant combined playthroughs/benchmarks and browser checks where available. Investigate interactions; report newly discovered defects for owner triage rather than silently expanding scope.
 - Record commands, results, limitations and baseline changes in the integration PR. Submit for review without auto-merging or deploying. Do not mark unrelated tickets Done or change their scope; ticket closure requires owner acceptance and merge.
