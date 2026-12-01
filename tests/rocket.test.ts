@@ -11,7 +11,7 @@ import { frontierMap, playEconomicMatch } from './fixtures/economic-run';
 
 const map = loadMap({
   name: 'Flat test range', width: 36, height: 24,
-  start: { x: 10, y: 10, width: 3, height: 3 },
+  start: { x: 10, y: 10, width: 2, height: 2 },
   rock: [{ x: 5, y: 11, width: 1, height: 1 }], deposits: [], nestSites: [],
 });
 const portAnchor = { x: 8, y: 4 };

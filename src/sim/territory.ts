@@ -16,27 +16,28 @@ export function isClaimed(size: Size, claims: Uint8Array, footprint: Footprint):
   return footprintTiles(footprint).every((tile) => claims[tileIndex(size, tile)] === 1);
 }
 
-interface Hub {
+interface ClaimSource {
   readonly id: number;
   readonly footprint: Footprint;
+  readonly radius: number;
 }
 
-export function resolveClaims(size: Size, origin: Hub, expansions: readonly Hub[], radius: number) {
+export function resolveClaims(size: Size, origin: ClaimSource, expansions: readonly ClaimSource[]) {
   const claims = new Uint8Array(size.width * size.height);
   const connected = new Set<number>();
 
-  function connect(hub: Hub) {
-    connected.add(hub.id);
-    for (const index of tilesInRadius(size, hub.footprint, radius)) claims[index] = 1;
+  function connect(source: ClaimSource) {
+    connected.add(source.id);
+    for (const index of tilesInRadius(size, source.footprint, source.radius)) claims[index] = 1;
   }
 
   connect(origin);
-  // Grow from the original Hub until no other complete footprint can be supported.
+  // Grow from the starting Outpost until no other complete footprint can be supported.
   let previousCount: number;
   do {
     previousCount = connected.size;
-    for (const hub of expansions) {
-      if (!connected.has(hub.id) && isClaimed(size, claims, hub.footprint)) connect(hub);
+    for (const source of expansions) {
+      if (!connected.has(source.id) && isClaimed(size, claims, source.footprint)) connect(source);
     }
   } while (connected.size > previousCount);
 

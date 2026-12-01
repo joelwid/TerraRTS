@@ -24,7 +24,8 @@ const BUILD_DESCRIPTION: Partial<Record<BuildingType, string>> = {
   barracks: 'Recruit infantry, armored, and anti-armored units.',
   residence: 'Adds population on completion. Population milestones unlock upgrades.',
   spaceport: 'Build the Spaceport to assemble and launch the rocket.',
-  hub: 'Claims and scans nearby tiles when connected to the original Hub.',
+  outpost: 'Claims and scans nearby tiles when connected to the starting Outpost.',
+  hub: 'Claims and scans nearby tiles when connected to the starting Outpost.',
   scanner: 'Scans nearby tiles on completion, including unclaimed terrain.',
   terraformer: 'Permanently fertilizes nearby claimed soil on completion.',
 };
@@ -90,7 +91,7 @@ export class ColonyHud {
     const toolbar = document.querySelector('#build-options')!;
     const category = document.querySelector<HTMLSelectElement>('#build-category')!;
     const groups: Record<BuildingType, string> = {
-      hub: 'territory', scanner: 'territory', terraformer: 'territory',
+      outpost: 'territory', hub: 'territory', scanner: 'territory', terraformer: 'territory',
       forestry: 'raw', farm: 'raw', ironMine: 'raw', waterTower: 'raw', siliconMine: 'raw',
       residence: 'economy', blacksmith: 'economy', factory: 'economy', armory: 'military',
       barracks: 'military', defenceTower: 'military', spaceport: 'rocket',

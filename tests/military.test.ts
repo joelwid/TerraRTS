@@ -15,7 +15,7 @@ import { frontierMap } from './fixtures/economic-run';
 
 const map = loadMap({
   name: 'Training field', width: 40, height: 32,
-  start: { x: 15, y: 15, width: 3, height: 3 }, rock: [], nestSites: [], deposits: [],
+  start: { x: 15, y: 15, width: 2, height: 2 }, rock: [], nestSites: [], deposits: [],
 });
 const stock: Stock = { ...STARTING_STOCK, wood: 2000, iron: 1000, tools: 1000, rations: 1000, water: 1000, weapons: 200, chips: 300 };
 const barracks = { x: 12, y: 11 };
