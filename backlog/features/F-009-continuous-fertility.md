@@ -1,6 +1,6 @@
 # F-009 — Make terraforming coverage continuous
 
-- Status: Ready
+- Status: In review
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
@@ -20,10 +20,10 @@ Implement only this ticket. Preserve unrelated mechanics and keep the game playa
 
 ## Acceptance criteria
 
-- [ ] Test completion, destruction, demolition, overlapping coverage, inactive sources and recovery.
-- [ ] Regression tests cover changed behavior.
+- [x] Test completion, destruction, demolition, overlapping coverage, inactive sources and recovery.
+- [x] Regression tests cover changed behavior.
 - [ ] Typecheck, tests and build pass; relevant benchmarks updated and run.
-- [ ] Relevant design docs and backlog index updated.
+- [x] Relevant design docs updated. The current backlog workflow supersedes the index requirement.
 
 ## Open questions
 
@@ -35,4 +35,10 @@ Read AGENTS.md and relevant docs. Owner-approved ticket behavior supersedes olde
 
 ## Verification and outcome
 
-Pending implementation.
+Completed, connected Terraformers continuously cover claimed, buildable tiles within their existing radius. Overlapping coverage survives the loss of one source. Farms and Forestry keep their batch progress while any tile in the footprint lacks fertility. The selection HUD reports the missing fertility. No balance values changed.
+
+- Eight focused checks passed, covering completion, demolition, combat destruction, overlapping sources, claim loss and recovery, placement, and batch resumption.
+- `npm run build` passed with the existing Vite bundle-size warning.
+- `npm run benchmark` passed. All ten victory times and the defended-extraction checkpoint matched main. The economic rush finished at 8:25, compact vertical at 13:56.4, and territory recovery at 9:10. Existing scenarios and recorded baselines were kept.
+- `npm test` reported 90 passed and 12 failed. Untouched main (`e72f2f0`) reproduced the same 12 failures (87 passed), covering missing `SimulationClock` references and stale economy assertions.
+- `npm run typecheck` reported the same missing `SimulationClock` import in the existing economy test on both branches. The ticket remains In review pending green required checks.
