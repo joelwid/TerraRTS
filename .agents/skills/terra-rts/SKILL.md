@@ -12,7 +12,7 @@ Accept `implement F-001` or `implement B-001` with this skill. For `integrate`, 
 ## 1. Preflight
 
 - Read root AGENTS.md, backlog/README.md, assigned ticket and all project design/architecture/testing docs.
-- Locate the unique Markdown file under backlog/features/ or backlog/bugs/ by ID. Use the individual ticket as the authoritative source of status, priority, dependencies and acceptance criteria.
+- Locate the unique Markdown file under backlog/features/, backlog/bugs/ or backlog/done/ by ID. Archived tickets are not eligible for implementation. Search all three directories when resolving dependencies on latest main; verify Done status on main and merged implementation PR, not just folder membership or another branch's proposed state. Use the individual ticket as the authoritative source of status, priority, dependencies and acceptance criteria.
 - Require Ready status and all listed dependencies Done and merged. Ascending feature IDs are a recommended sequence, not a gate for dependency-free features. An explicitly assigned Ready feature with no dependencies may be implemented immediately, even while lower-numbered tickets are unfinished or running in parallel; do not ask for additional confirmation solely because of its ID. For features with dependencies, retain the approved sequence unless the owner explicitly permits deviation, and always require dependencies Done and merged.
 - Check current branch, working tree, latest main and existing branches/PRs for overlapping work. Preserve unrelated user changes; stop if safe isolation is impossible.
 - If Proposed, blocked, already implemented, or materially ambiguous, report the blocker and ask for clarification. Do not silently choose mechanics or balance values. An explicit owner decision may resolve a question; record it before proceeding.
@@ -48,11 +48,11 @@ Accept `implement F-001` or `implement B-001` with this skill. For `integrate`, 
 ## 4. Submit for review
 
 - Update the ticket acceptance checkboxes only for verified outcomes; record implementation notes and verification.
-- When ready for review, set only the assigned ticket to In review, commit scoped changes, push the branch and open a PR targeting main with ticket ID in title.
+- When all required implementation checks pass and the ticket is ready for owner review, set its proposed final status to Done and move its Markdown file to backlog/done/ with the original filename on the implementation branch. Preserve history and relative links; fix necessary inbound references only. Ensure exactly one file exists for the ID. Commit the implementation and archive move together, push the branch and open one PR targeting main with the ticket ID in its title.
 - PR body: ticket link, summary, acceptance criteria, verification results, balance/design changes, known limitations and manual playtest instructions.
-- Record the PR link in the ticket on the same branch and push that update.
+- Record the PR link in the archived ticket on the same branch and push that update to the same PR. Do not claim owner acceptance or manual playtesting that has not occurred. If review reveals outstanding work, fix it in the same PR; if required checks are blocked, keep the ticket active and In review until ready.
 - If GitHub access or PR creation is unavailable, report the exact limitation and provide the branch/commit and proposed PR text instead.
-- Do not merge, deploy, publish private source or start another ticket without explicit owner authorization. Do not mark Done until owner acceptance and merge; after merge, report if a separate ticket status update is still required.
+- Do not merge, deploy, publish private source or start another ticket without explicit owner authorization. Done on the implementation branch is the proposed post-merge state, not actual acceptance. The owner's merge accepts and archives the ticket atomically on main. No separate closure PR or command is needed. Never treat an open PR as a completed dependency.
 
 ## 5. Final report
 
@@ -65,4 +65,4 @@ Run only on explicit owner request, preferably after a batch of related PRs has 
 - Start a separate integration branch from current main; check concurrent work and avoid overlapping active PRs.
 - Review merged tickets and their combined behavior. Reconcile affected design/release documentation, and refresh benchmark baselines with actual measured results and explanations. Never silently change balance targets or acceptance criteria.
 - Run typecheck, full tests, build, relevant combined playthroughs/benchmarks and browser checks where available. Investigate interactions; report newly discovered defects for owner triage rather than silently expanding scope.
-- Record commands, results, limitations and baseline changes in the integration PR. Submit for review without auto-merging or deploying. Do not mark unrelated tickets Done or change their scope; ticket closure requires owner acceptance and merge.
+- Record commands, results, limitations and baseline changes in the integration PR. Submit for review without auto-merging or deploying. Do not change ticket status or archive tickets as routine integration work; implementation PRs already include their own closure.

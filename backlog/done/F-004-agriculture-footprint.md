@@ -1,6 +1,6 @@
 # F-004 — Reduce agricultural footprints to 3×3
 
-- Status: In review
+- Status: Done
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
@@ -34,6 +34,8 @@ No fertility rule changes yet.
 Read AGENTS.md and relevant docs. Owner-approved ticket behavior supersedes older design proposals within this scope. Clarify unresolved behavioral decisions before implementation; numerical examples are not final balance. Use a separate branch and submit a PR; do not auto-merge or deploy.
 
 ## Verification and outcome
+
+- Owner identified this merged ticket as resolved for backlog archival; implementation PR #11 was confirmed merged. No new playtest was performed during archival.
 
 - Forestry and Farm share the data-driven 3×3 footprint across placement, occupancy, and rendering. Construction costs, build times, fertility rules, and production rates are unchanged.
 - The agricultural benchmark routes place the Farm at (46, 50), where the former fourth column would overlap the adjacent Terraformer and Forestry.
