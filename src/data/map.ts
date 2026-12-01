@@ -1,3 +1,4 @@
+import { BUILDINGS } from './buildings';
 import { NESTS, type NestSize } from './defence';
 import { UNIT_TYPES, type UnitType } from './units';
 import { contains, footprintTiles, tileIndex, type Footprint, type Size } from '../sim/grid';
@@ -112,7 +113,9 @@ export function loadMap(value: unknown): TerrainMap {
   }
 
   const start = reserve(record(raw.start, 'start'), 'start');
-  if (start.width !== 3 || start.height !== 3) throw new Error('Start must be 3×3');
+  if (start.width !== BUILDINGS.outpost.width || start.height !== BUILDINGS.outpost.height) {
+    throw new Error('Start must match the Outpost footprint');
+  }
 
   const rock = array(raw.rock, 'rock').map((value) => {
     const footprint = reserve(record(value, 'rock'), 'rock');

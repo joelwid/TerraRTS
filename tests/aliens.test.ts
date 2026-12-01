@@ -12,7 +12,7 @@ import { frontierMap, playEconomicMatch } from './fixtures/economic-run';
 
 const rich = { ...STARTING_STOCK, wood: 1000, iron: 1000, tools: 1000, rations: 500, water: 500, weapons: 100, chips: 100 };
 const testMap = (x: number, y = 10) => loadMap({
-  name: 'Defence drill', width: 38, height: 30, start: { x: 10, y: 10, width: 3, height: 3 },
+  name: 'Defence drill', width: 38, height: 30, start: { x: 10, y: 10, width: 2, height: 2 },
   rock: [], deposits: [], nestSites: [
     { id: 'drill', size: 'small', x, y, width: 2, height: 2, defenders: ['infantry', 'infantry', 'infantry'] },
   ],
@@ -179,7 +179,7 @@ describe('nests and defence', () => {
     expect(spread.statistics().aliens.nestsDestroyed).toBe(0);
 
     const stronger = loadMap({
-      name: 'Medium defence drill', width: 38, height: 30, start: { x: 10, y: 10, width: 3, height: 3 },
+      name: 'Medium defence drill', width: 38, height: 30, start: { x: 10, y: 10, width: 2, height: 2 },
       rock: [], deposits: [], nestSites: [{
         id: 'medium', size: 'medium', x: 17, y: 10, width: 2, height: 2,
         defenders: ['infantry', 'infantry', 'infantry', 'armored', 'armored', 'antiArmored'],
@@ -232,7 +232,7 @@ describe('nests and defence', () => {
     }
   });
 
-  it('gives original Hub defeat precedence and resets it across restart', () => {
+  it('gives starting Outpost defeat precedence and resets it across restart', () => {
     const match = new Match(testMap(15, 9));
     match.paused = true;
     match.advance(100_000);
@@ -253,7 +253,7 @@ describe('nests and defence', () => {
 });
 
 describe('Frontier Basin routes', () => {
-  it.each([['horizontal', 16230], ['compact', 16728], ['mixed', 17120], ['optimized', 10340]] as const)(
+  it.each([['horizontal', 8110], ['compact', 8364], ['mixed', 8560], ['optimized', 5050]] as const)(
     '%s still launches without defences at tick %i', (plan, tick) => {
       const { world, actions } = playEconomicMatch(plan);
       expect(world.won).toBe(true);

@@ -132,13 +132,13 @@ export class MatchHud {
 
   showResults(): void {
     const { tick, buildingsCompleted, claimedTiles, upgradesCompleted, population, peakPopulation, hubs, buildings, stock, produced, military, aliens } = this.match.world.statistics();
-    document.querySelector('#results-title')!.textContent = this.match.world.lost ? 'Defeat · Original Hub destroyed' : 'Rocket launched';
+    document.querySelector('#results-title')!.textContent = this.match.world.lost ? 'Defeat · Starting Outpost destroyed' : 'Rocket launched';
     const summary = document.querySelector('#results-match')!;
     summary.replaceChildren();
     for (const [label, value] of [
       ['Match time', time(tick)], ['Buildings completed', buildingsCompleted], ['Upgrades completed', upgradesCompleted],
       ['Population', population], ['Peak population', peakPopulation],
-      ['Standing buildings', buildings], ['Connected Hubs', hubs], ['Claimed tiles', claimedTiles],
+      ['Standing buildings', buildings], ['Connected claim buildings', hubs], ['Claimed tiles', claimedTiles],
       ['Units recruited', military.recruited], ['Enemies defeated', military.enemiesDefeated],
       ['Units lost', military.unitsLost], ['Damage dealt', military.damageDealt],
       ['Nests destroyed', aliens.nestsDestroyed], ['Buildings lost', aliens.buildingsLost],

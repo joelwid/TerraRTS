@@ -192,7 +192,7 @@ export function playEconomicMatch(strategy: Strategy = 'horizontal', map: Terrai
     if (spaceportAnchor.x === 44) {
       factories.push(build('factory', 50, 36));
       finish(factories[0]!);
-      if (strategy === 'vertical') factories.push(build('factory', 42, 52));
+      if (strategy === 'vertical') factories.push(build('factory', 53, 45));
       else upgrade(factories[0]!);
     } else {
       factories.push(build('factory', strategy === 'compact' ? 52 : 49, 39), build('factory', 43, 38));

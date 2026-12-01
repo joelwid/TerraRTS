@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { BUILDINGS } from '../data/buildings';
+import { BUILDINGS, claimsTerritory } from '../data/buildings';
 import { ALIENS, towerAt } from '../data/defence';
 import { screenToWorld } from '../input/camera';
 import type { Footprint, Point, Size } from '../sim/grid';
@@ -9,7 +9,7 @@ import { diamond, project, unproject, HALF_TILE_WIDTH, HALF_TILE_HEIGHT } from '
 const footprintCenter = ({ x, y, width, height }: Footprint): Point => ({ x: x + width / 2, y: y + height / 2 });
 const DEPOSITS = { iron: 0xece0d3, water: 0x408eff, silicon: 0x50ffed };
 const OVERLAYS = {
-  territory: 'Claims and Hub coverage',
+  territory: 'Claims and territory coverage',
   survey: 'Geological survey',
   deposits: 'Known deposits',
   fertility: 'Fertile soil',
@@ -157,7 +157,7 @@ export class MapKnowledge {
     }
     for (const { active, complete, footprint, type, level, upgrade } of world.listBuildings()) {
       if (!active || !complete) continue;
-      if (type === 'hub' && this.options.has('territory')) ring(footprintCenter(footprint), BUILDINGS.hub.radius!, 0xfbb574, .85);
+      if (claimsTerritory(type) && this.options.has('territory')) ring(footprintCenter(footprint), BUILDINGS[type].radius!, 0xfbb574, .85);
       if (type === 'defenceTower' && !upgrade && this.options.has('towers')) ring(footprintCenter(footprint), towerAt(level).range, 0x94dbff, .9);
     }
     if (this.options.has('aliens')) {

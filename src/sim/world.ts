@@ -1,6 +1,6 @@
 import { ECONOMY_SPEED } from './economy-speed';
 import { ALIENS, buildingHealth, NESTS, REPAIR, towerAt } from '../data/defence';
-import { BUILDINGS, type BuildingType } from '../data/buildings';
+import { BUILDINGS, claimsTerritory, type BuildingType } from '../data/buildings';
 import { capacityAt, MILESTONES, nextUpgrade, recipeAt, type Level, type UpgradeLevel } from '../data/progression';
 import { UNITS, type UnitType } from '../data/units';
 import { ROCKET } from '../data/rocket';
@@ -72,7 +72,7 @@ type UpgradeIssue = 'wrong-stage' | 'unclaimed' | 'insufficient-stock' | 'milest
 
 type CommandResult =
   | { ok: true; id: number }
-  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-hub' | 'wrong-stage' | 'not-a-producer' | 'match-ended' | 'spaceport-inactive' | UpgradeIssue | 'barracks-inactive' | 'missing-recruit' | 'invalid-order' | 'under-attack' };
+  | { ok: false; issue: PlacementIssue | 'missing-building' | 'original-outpost' | 'wrong-stage' | 'not-a-producer' | 'match-ended' | 'spaceport-inactive' | UpgradeIssue | 'barracks-inactive' | 'missing-recruit' | 'invalid-order' | 'under-attack' };
 
 export class World {
   private readonly inventory: Inventory;
@@ -115,10 +115,10 @@ export class World {
     this.scanned = new Uint8Array(map.tiles.length);
     this.fertile = new Uint8Array(map.tiles.length);
     this.claims = new Uint8Array(map.tiles.length);
-    if (map.start.width !== BUILDINGS.hub.width || map.start.height !== BUILDINGS.hub.height) {
-      throw new Error('Starting footprint must match the Hub definition');
+    if (map.start.width !== BUILDINGS.outpost.width || map.start.height !== BUILDINGS.outpost.height) {
+      throw new Error('Starting footprint must match the Outpost definition');
     }
-    this.original = this.addBuilding('hub', { ...map.start }, true);
+    this.original = this.addBuilding('outpost', { ...map.start }, true);
     this.updateClaims();
     if (debug) {
       this.military.add('infantry', 'player', { x: 51, y: 46 });
@@ -384,7 +384,7 @@ export class World {
       return { ok: true, id: building.id };
     }
 
-    if (building.original) return { ok: false, issue: 'original-hub' };
+    if (building.original) return { ok: false, issue: 'original-outpost' };
     if (building.complete !== (command.type === 'demolish')) return { ok: false, issue: 'wrong-stage' };
 
     const definition = BUILDINGS[building.type];
@@ -418,7 +418,7 @@ export class World {
     }
 
     // Resolve territory before one-shot effects when multiple buildings finish on one tick.
-    if (completed.some((building) => building.type === 'hub')) this.updateClaims();
+    if (completed.some((building) => claimsTerritory(building.type))) this.updateClaims();
     for (const building of completed) {
       if (building.type !== 'scanner' && building.type !== 'terraformer') continue;
       if (!this.active(building)) continue;
@@ -458,12 +458,12 @@ export class World {
       this.defeated = true;
       this.claims.fill(0);
       this.connected.clear();
-    } else if (building.complete && building.type === 'hub') {
+    } else if (building.complete && claimsTerritory(building.type)) {
       const before = this.claims;
       this.updateClaims();
-      if (!voluntary && before.some((value, index) => value && !this.claims[index])) this.notify('Territory lost after Hub destruction.');
+      if (!voluntary && before.some((value, index) => value && !this.claims[index])) this.notify(`Territory lost after ${BUILDINGS[building.type].name} destruction.`);
     }
-    if (building.type === 'residence' || building.type === 'hub') this.refreshPopulation();
+    if (building.type === 'residence' || claimsTerritory(building.type)) this.refreshPopulation();
     this.stateRevision++;
   }
 
@@ -592,7 +592,7 @@ export class World {
 
   private active(building: Building): boolean {
     if (!building.complete) return false;
-    return building.type === 'hub'
+    return claimsTerritory(building.type)
       ? this.connected.has(building.id)
       : isClaimed(this.map, this.claims, building.footprint);
   }
@@ -609,10 +609,11 @@ export class World {
 
   private updateClaims(): void {
     if (this.defeated) return;
-    const expansions = Array.from(this.buildings.values()).filter(
-      (building) => building.type === 'hub' && building.complete && !building.original,
-    );
-    const { claims, connected } = resolveClaims(this.map, this.original, expansions, BUILDINGS.hub.radius!);
+    const expansions = Array.from(this.buildings.values())
+      .filter((building) => claimsTerritory(building.type) && building.complete && !building.original)
+      .map((building) => ({ ...building, radius: BUILDINGS[building.type].radius! }));
+    const origin = { ...this.original, radius: BUILDINGS.outpost.radius! };
+    const { claims, connected } = resolveClaims(this.map, origin, expansions);
     this.claims = claims;
     this.connected = connected;
     claims.forEach((claimed, index) => {

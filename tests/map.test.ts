@@ -42,7 +42,7 @@ describe('handcrafted map', () => {
       name: 'Divided',
       width: 8,
       height: 5,
-      start: { x: 0, y: 0, width: 3, height: 3 },
+      start: { x: 0, y: 0, width: 2, height: 2 },
       rock: [{ x: 3, y: 0, width: 1, height: 5 }],
       deposits: [{ id: 'isolated', resource: 'iron', x: 4, y: 0, width: 2, height: 2 }],
       nestSites: [],

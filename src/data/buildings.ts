@@ -7,11 +7,15 @@ import type { Tile } from './map';
 import raw from './buildings.json';
 
 export const BUILDING_TYPES = [
-  'hub', 'scanner', 'terraformer', 'forestry', 'farm', 'ironMine',
+  'outpost', 'hub', 'scanner', 'terraformer', 'forestry', 'farm', 'ironMine',
   'waterTower', 'siliconMine', 'blacksmith', 'factory', 'armory', 'spaceport', 'residence', 'barracks', 'defenceTower',
 ] as const;
 
 export type BuildingType = typeof BUILDING_TYPES[number];
+
+export function claimsTerritory(type: BuildingType): type is 'outpost' | 'hub' {
+  return type === 'outpost' || type === 'hub';
+}
 
 export interface Recipe {
   readonly batchesPerMinute: number;
@@ -56,7 +60,7 @@ function loadDefinition(value: unknown, kind: BuildingType): BuildingDefinition 
     throw new Error(`Invalid deposit requirement for ${kind}`);
   }
   if (fertile !== undefined && typeof fertile !== 'boolean') throw new Error(`Invalid fertility requirement for ${kind}`);
-  const infrastructure = kind === 'hub' || kind === 'scanner' || kind === 'terraformer';
+  const infrastructure = claimsTerritory(kind) || kind === 'scanner' || kind === 'terraformer';
   return Object.freeze({
     name, width, height, deposit, fertile: fertile === true, demolitionRefund,
     duration: economicDuration(positiveInteger(entry.seconds, `${kind} duration`)),

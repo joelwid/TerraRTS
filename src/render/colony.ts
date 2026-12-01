@@ -21,6 +21,7 @@ interface Landmark {
 const BUILDING_STYLES: Record<BuildingType, Pick<Landmark, 'height' | 'colors'>> = {
   defenceTower: { height: 47, colors: [0xbda791, 0x6a584c, 0x907968] },
   barracks: { height: 40, colors: [0x9a9e77, 0x575c41, 0x6e7552] },
+  outpost: { height: 40, colors: [0xcfae75, 0x655439, 0x997c50] },
   hub: { height: 55, colors: [0xbd9166, 0x624837, 0x865d44] },
   scanner: { height: 43, colors: [0x87a8be, 0x465a6a, 0x607e91] },
   terraformer: { height: 29, colors: [0xa5bd76, 0x546840, 0x73884e] },

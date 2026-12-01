@@ -4,6 +4,7 @@ import frontier from '../src/data/frontier.json';
 import { loadMap } from '../src/data/map';
 import type { Point } from '../src/sim/grid';
 import { STARTING_STOCK } from '../src/sim/inventory';
+import { Match } from '../src/sim/match';
 import { World, type PlacementIssue } from '../src/sim/world';
 
 const map = loadMap({ ...frontier, nestSites: [] });
@@ -20,17 +21,65 @@ function step(world: World, ticks: number): void {
 }
 
 describe('construction', () => {
-  it('starts with a free protected Hub that claims and scans immediately', () => {
+  it('starts with a free protected Outpost that claims and scans immediately', () => {
     const world = new World(map);
+    expect(world.listBuildings()).toHaveLength(1);
     const [original] = world.listBuildings();
-    expect(original).toMatchObject({ type: 'hub', original: true, active: true, complete: true });
+    expect(original).toMatchObject({ type: 'outpost', original: true, active: true, complete: true, maxHealth: 500, footprint: { ...map.start, width: 2, height: 2 } });
     expect(world.stock()).toEqual(STARTING_STOCK);
     expect(world.tileAt(map.start)).toMatchObject({ buildingId: original!.id, claimed: true, scanned: true, walkable: false });
-    expect(world.tileAt({ x: 39, y: 48 })?.claimed).toBe(true);
-    expect(world.tileAt({ x: 39, y: 47 })?.claimed).toBe(false);
+    expect(world.tileAt({ x: 40, y: 48 })?.claimed).toBe(true);
+    expect(world.tileAt({ x: 39, y: 48 })?.claimed).toBe(false);
     expect(world.tileAt({ x: 42, y: 47 })?.resource).toBe('iron');
-    expect(world.execute({ type: 'demolish', id: original!.id })).toEqual({ ok: false, issue: 'original-hub' });
-    expect(world.execute({ type: 'cancel', id: original!.id })).toEqual({ ok: false, issue: 'original-hub' });
+    expect(world.execute({ type: 'demolish', id: original!.id })).toEqual({ ok: false, issue: 'original-outpost' });
+    expect(world.execute({ type: 'cancel', id: original!.id })).toEqual({ ok: false, issue: 'original-outpost' });
+  });
+
+  it.each([[1, 10_000], [2, 5_000]] as const)('builds an Outpost in %i× mode', (speed, milliseconds) => {
+    const match = new Match(map);
+    match.speed = speed;
+    const { world } = match;
+    const anchor = { x: 53, y: 48 };
+    const frontierTile = { x: 61, y: 49 };
+    const id = place(world, 'outpost', anchor);
+
+    expect(world.stock()).toEqual({ ...STARTING_STOCK, wood: 85, iron: 30, tools: 45 });
+    expect(world.building(id)).toMatchObject({
+      footprint: { ...anchor, width: 2, height: 2 },
+      health: 500, maxHealth: 500, complete: false, active: false,
+    });
+    match.advance(milliseconds - 100);
+    expect(world.tileAt(frontierTile)).toMatchObject({ claimed: false, scanned: false });
+    expect(world.building(id)?.complete).toBe(false);
+
+    match.advance(100);
+    expect(world.building(id)).toMatchObject({ complete: true, active: true });
+    expect(world.tileAt(frontierTile)).toMatchObject({ claimed: true, scanned: true, fertile: false });
+    expect(world.tileAt({ x: 62, y: 49 })).toMatchObject({ claimed: false, scanned: false });
+    expect(world.upgradePreview(id)).toBeUndefined();
+  });
+
+  it('supports a downstream Hub through an Outpost and reconnects it after rebuilding', () => {
+    const world = new World(map);
+    const anchor = { x: 53, y: 48 };
+    const outpost = place(world, 'outpost', anchor);
+    step(world, 100);
+    const hub = place(world, 'hub', { x: 59, y: 48 });
+    step(world, 150);
+    expect(world.building(hub)).toMatchObject({ complete: true, active: true, health: 800 });
+    expect(world.tileAt({ x: 68, y: 49 })).toMatchObject({ claimed: true, scanned: true });
+
+    expect(world.execute({ type: 'demolish', id: outpost })).toEqual({ ok: true, id: outpost });
+    expect(world.building(hub)?.active).toBe(false);
+    expect(world.tileAt({ x: 68, y: 49 })).toMatchObject({ claimed: false, scanned: true });
+    expect(world.stock()).toMatchObject({ wood: 32, iron: 5, tools: 17 });
+    // The replacement needs ten iron. Start production in the original claim.
+    place(world, 'ironMine', { x: 42, y: 47 });
+    step(world, 250);
+    place(world, 'outpost', anchor);
+    step(world, 100);
+    expect(world.building(hub)?.active).toBe(true);
+    expect(world.tileAt({ x: 68, y: 49 })).toMatchObject({ claimed: true, scanned: true });
   });
 
   it.each<[BuildingType, Point, PlacementIssue]>([
@@ -38,7 +87,7 @@ describe('construction', () => {
     ['scanner', { x: 46.5, y: 48 }, 'outside-map'],
     ['scanner', { x: 55, y: 42 }, 'unbuildable'],
     ['hub', { x: 45, y: 47 }, 'occupied'],
-    ['hub', { x: 53, y: 47 }, 'unclaimed'],
+    ['hub', { x: 54, y: 47 }, 'unclaimed'],
   ])('rejects %s at %j with %s in preview and execution', (building, anchor, issue) => {
     const world = new World(map);
     expect(world.preview(building, anchor).issue).toBe(issue);

@@ -1,6 +1,6 @@
 # Milestone 7 aliens and defence
 
-Frontier Basin has three fixed nests. The east nest guards iron, the west nest contests water, and the southern nest guards silicon. Their footprints block movement and construction while intact. A connected Hub or Geo Scanner discovers a nest by scanning at least one of its footprint tiles. Select a known nest to see health, aggression radius, the fixed garrison composition, live defender count, and reward. A purple ring shows the selected aggression zone. Build previews warn about known threat overlap. Troops make nearby hostile units visible while underground geology remains subject to scanning.
+Frontier Basin has three fixed nests. The east nest guards iron, the west nest contests water, and the southern nest guards silicon. Their footprints block movement and construction while intact. A connected Outpost, Hub, or Geo Scanner discovers a nest by scanning at least one of its footprint tiles. Select a known nest to see health, aggression radius, the fixed garrison composition, live defender count, and reward. A purple ring shows the selected aggression zone. Build previews warn about known threat overlap. Troops make nearby hostile units visible while underground geology remains subject to scanning.
 
 | Nest | Garrison | HP | One-time reward |
 |---|---|---:|---|
@@ -14,7 +14,7 @@ Defence Towers cost 10 wood, 25 iron, and 15 tools and take 20 seconds on a 1×1
 
 Ordinary buildings and foundations have 300 HP, Hubs have 800, and the Spaceport has 1,000. Upgrading preserves current HP while changing the cap when applicable. Repair restores a completed structure for one iron per 25 missing HP and one tool per 50 missing HP, rounded up separately. A building must spend five seconds without damage and have no hostile currently engaging it in weapon range. Destruction cancels construction, upgrades and queued recruitment without refunds, invalidates paths, and removes production and population. Claim loss preserves scans, fertility, and unlocked milestones.
 
-Destroying the original Hub ends the match. Every tick resolves combat before construction, training, and rocket progress. A launch command accepted before the next tick ends the match immediately. If lethal damage has already resolved, the command is rejected and the defeat results remain final. Nests can survive a rocket victory. The Combat sandbox retains its separate sentry exercise and stock.
+Destroying the starting Outpost ends the match. Every tick resolves combat before construction, training, and rocket progress. A launch command accepted before the next tick ends the match immediately. If lethal damage has already resolved, the command is rejected and the defeat results remain final. Nests can survive a rocket victory. The Combat sandbox retains its separate sentry exercise and stock.
 
 ## Measured routes
 

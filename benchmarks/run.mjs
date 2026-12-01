@@ -34,7 +34,7 @@ try {
     const seconds = tick / 10;
     const time = `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
     const limits = [...new Set(report.waits.flatMap((wait) => wait.limiting))];
-    console.log(`${scenario} · ${time} · pop ${population} · ${hubs} Hubs · ${buildings} buildings · ${upgradesCompleted} upgrades · ${limits.join(', ')}`);
+    console.log(`${scenario} · ${time} · pop ${population} · ${hubs} connected claim buildings · ${buildings} buildings · ${upgradesCompleted} upgrades · ${limits.join(', ')}`);
     reports.push({ scenario, strategy, extraction, ...report });
   }
   const { compareArmies, compareNests, stressBattle } = await server.ssrLoadModule('/benchmarks/combat.ts');

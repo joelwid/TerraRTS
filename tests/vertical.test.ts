@@ -10,7 +10,7 @@ import { playEconomicMatch, type Strategy } from './fixtures/economic-run';
 
 const map = loadMap({
   name: 'Test settlement', width: 40, height: 32,
-  start: { x: 15, y: 15, width: 3, height: 3 }, rock: [], nestSites: [],
+  start: { x: 15, y: 15, width: 2, height: 2 }, rock: [], nestSites: [],
   deposits: [
     { id: 'near', resource: 'iron', x: 12, y: 17, width: 2, height: 2 },
     { id: 'far', resource: 'iron', x: 26, y: 17, width: 2, height: 2 },
@@ -218,7 +218,7 @@ describe('economic routes', () => {
     expect(world.tick).toBeLessThanOrEqual(15 * TICKS_PER_MINUTE);
     const { population, hubs, upgradesCompleted } = world.statistics();
     if (strategy === 'horizontal') {
-      expect(world.tick).toBe(16230);
+      expect(world.tick).toBe(8110);
       expect([population, hubs, upgradesCompleted]).toEqual([0, 4, 0]);
     } else if (strategy === 'optimized') {
       expect(world.tick).toBeGreaterThanOrEqual(7.5 * TICKS_PER_MINUTE);

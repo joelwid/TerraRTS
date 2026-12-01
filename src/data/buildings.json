@@ -1,4 +1,17 @@
 {
+  "outpost": {
+    "name": "Outpost",
+    "width": 2,
+    "height": 2,
+    "seconds": 20,
+    "radius": 8,
+    "demolitionRefund": 0.5,
+    "cost": {
+      "wood": 15,
+      "iron": 10,
+      "tools": 5
+    }
+  },
   "hub": {
     "name": "Hub",
     "width": 3,

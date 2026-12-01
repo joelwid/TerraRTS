@@ -2,7 +2,7 @@
   "name": "Frontier Basin",
   "width": 96,
   "height": 96,
-  "start": { "x": 46, "y": 47, "width": 3, "height": 3 },
+  "start": { "x": 47, "y": 47, "width": 2, "height": 2 },
   "rock": [
     { "x": 12, "y": 12, "width": 11, "height": 3 },
     { "x": 18, "y": 15, "width": 6, "height": 5 },
