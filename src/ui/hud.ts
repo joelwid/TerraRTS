@@ -26,7 +26,7 @@ const BUILD_DESCRIPTION: Partial<Record<BuildingType, string>> = {
   spaceport: 'Build the Spaceport to assemble and launch the rocket.',
   hub: 'Claims and scans nearby tiles when connected to the original Hub.',
   scanner: 'Scans nearby tiles on completion, including unclaimed terrain.',
-  terraformer: 'Permanently fertilizes nearby claimed soil on completion.',
+  terraformer: 'Fertilizes nearby claimed soil while operational.',
 };
 
 const ticksToSeconds = (ticks: number) => ticks * TICK_MS / 1000;
@@ -219,7 +219,11 @@ export class ColonyHud {
       if (building) {
         let status = building.complete ? 'Inactive' : 'Under construction';
         if (building.active) status = building.original ? 'Original' : 'Active';
-        if (building.production) status = PRODUCTION_LABEL[building.production.status];
+        if (building.production) {
+          status = building.production.status === 'inactive' && building.active && BUILDINGS[building.type].fertile
+            ? 'Production paused · needs fertile soil'
+            : PRODUCTION_LABEL[building.production.status];
+        }
         if (building.upgrade) status = building.active ? 'Upgrading' : 'Upgrade paused · outside territory';
         details.push(`${BUILDINGS[building.type].name} (${status})`, `Level ${building.level}`,
           `${building.health}/${building.maxHealth} HP`);

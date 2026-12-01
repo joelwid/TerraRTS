@@ -417,15 +417,13 @@ export class World {
       completed.push(finished);
     }
 
-    // Resolve territory before one-shot effects when multiple buildings finish on one tick.
+    // Resolve territory before coverage and surveys when buildings finish together.
     if (completed.some((building) => building.type === 'hub')) this.updateClaims();
+    else if (completed.some((building) => building.type === 'terraformer')) this.updateFertility();
     for (const building of completed) {
-      if (building.type !== 'scanner' && building.type !== 'terraformer') continue;
-      if (!this.active(building)) continue;
-      const radius = BUILDINGS[building.type].radius!;
-      for (const index of tilesInRadius(this.map, building.footprint, radius)) {
-        if (building.type === 'scanner') this.scanned[index] = 1;
-        else if (this.claims[index] && this.map.tiles[index]?.buildable) this.fertile[index] = 1;
+      if (building.type !== 'scanner' || !this.active(building)) continue;
+      for (const index of tilesInRadius(this.map, building.footprint, BUILDINGS.scanner.radius!)) {
+        this.scanned[index] = 1;
       }
     }
     if (this.production.step(this.currentTick, this.isProducerActive, ECONOMY_SPEED)) this.productionRevision++;
@@ -457,11 +455,14 @@ export class World {
     if (building.original) {
       this.defeated = true;
       this.claims.fill(0);
+      this.fertile.fill(0);
       this.connected.clear();
     } else if (building.complete && building.type === 'hub') {
       const before = this.claims;
       this.updateClaims();
       if (!voluntary && before.some((value, index) => value && !this.claims[index])) this.notify('Territory lost after Hub destruction.');
+    } else if (building.complete && building.type === 'terraformer') {
+      this.updateFertility();
     }
     if (building.type === 'residence' || building.type === 'hub') this.refreshPopulation();
     this.stateRevision++;
@@ -575,7 +576,10 @@ export class World {
 
   private readonly isProducerActive = (id: number): boolean => {
     const building = this.buildings.get(id);
-    return building !== undefined && !building.upgrade && this.active(building);
+    return building !== undefined && !building.upgrade && this.active(building) &&
+      (!BUILDINGS[building.type].fertile || footprintTiles(building.footprint).every(
+        (tile) => this.fertile[tileIndex(this.map, tile)] === 1,
+      ));
   };
 
   private addBuilding(type: BuildingType, footprint: Footprint, original: boolean): Building {
@@ -602,7 +606,7 @@ export class World {
     return {
       ...building, footprint: { ...building.footprint }, active, maxHealth: buildingHealth(building.type, building.level),
       upgrade: building.upgrade && { ...building.upgrade },
-      production: this.production.status(building.id, active && !building.upgrade),
+      production: this.production.status(building.id, this.isProducerActive(building.id)),
       remainingTicks: Math.max(0, building.finishTick - this.currentTick),
     };
   }
@@ -618,5 +622,16 @@ export class World {
     claims.forEach((claimed, index) => {
       if (claimed) this.scanned[index] = 1;
     });
+    this.updateFertility();
+  }
+
+  private updateFertility(): void {
+    this.fertile.fill(0);
+    for (const building of this.buildings.values()) {
+      if (building.type !== 'terraformer' || !this.active(building)) continue;
+      for (const index of tilesInRadius(this.map, building.footprint, BUILDINGS.terraformer.radius!)) {
+        if (this.claims[index] && this.map.tiles[index]?.buildable) this.fertile[index] = 1;
+      }
+    }
   }
 }

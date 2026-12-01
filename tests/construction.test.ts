@@ -151,7 +151,7 @@ describe('territory and permanent effects', () => {
     expect(world.tileAt(deposit)).toMatchObject({ resource: 'silicon', claimed: false, scanned: true });
   });
 
-  it('fertilizes only claimed soil at completion and retains fertility after demolition and claim loss', () => {
+  it('fertilizes only claimed buildable soil and clears coverage immediately on demolition', () => {
     const world = new World(map);
     const hub = place(world, 'hub', expansion);
     step(world, 200);
@@ -166,9 +166,9 @@ describe('territory and permanent effects', () => {
     expect(world.tileAt(rock)).toMatchObject({ fertile: false, claimed: true });
     expect(world.tileAt(unclaimed)).toMatchObject({ fertile: false, claimed: false });
     world.execute({ type: 'demolish', id: terraformer });
-    expect(world.tileAt(soil)?.fertile).toBe(true);
+    expect(world.tileAt(soil)?.fertile).toBe(false);
     world.execute({ type: 'demolish', id: hub });
-    expect(world.tileAt(soil)).toMatchObject({ fertile: true, claimed: false, scanned: true });
+    expect(world.tileAt(soil)).toMatchObject({ fertile: false, claimed: false, scanned: true });
     expect(world.stock()).toMatchObject({ wood: 60, tools: 30 });
   });
 
@@ -188,14 +188,27 @@ describe('territory and permanent effects', () => {
     expect(world.tileAt(deposit)?.scanned).toBe(false);
   });
 
-  it('applies terraforming once and leaves tiles claimed after completion unchanged', () => {
-    const world = new World(map);
+  it('covers newly claimed soil and restores coverage when a disconnected Terraformer reconnects', () => {
+    const world = new World(map, { ...STARTING_STOCK, wood: 200, iron: 100, tools: 100 });
     const tile = { x: 58, y: 48 };
-    place(world, 'terraformer', { x: 54, y: 46 });
+    const local = place(world, 'terraformer', { x: 54, y: 46 });
     step(world, 100);
     expect(world.tileAt(tile)).toMatchObject({ claimed: false, fertile: false });
+    const hub = place(world, 'hub', expansion);
+    step(world, 300);
+    expect(world.tileAt(tile)).toMatchObject({ claimed: true, fertile: true });
+    const remote = place(world, 'terraformer', { x: 58, y: 47 });
+    world.execute({ type: 'demolish', id: local });
+    world.execute({ type: 'demolish', id: hub });
+    step(world, 50);
+    expect(world.building(remote)).toMatchObject({ complete: true, active: false });
+    const stillClaimed = { x: 54, y: 47 };
+    expect(world.tileAt(stillClaimed)).toMatchObject({ claimed: true, fertile: false });
+    expect(world.tileAt(tile)).toMatchObject({ claimed: false, fertile: false, scanned: true });
     place(world, 'hub', expansion);
     step(world, 300);
-    expect(world.tileAt(tile)).toMatchObject({ claimed: true, fertile: false });
+    expect(world.building(remote)?.active).toBe(true);
+    expect(world.tileAt(stillClaimed)).toMatchObject({ claimed: true, fertile: true });
+    expect(world.tileAt(tile)).toMatchObject({ claimed: true, fertile: true });
   });
 });

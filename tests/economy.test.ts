@@ -24,6 +24,33 @@ function step(world: World, ticks: number): void {
   for (let i = 0; i < ticks; i++) world.step();
 }
 
+describe('continuous fertility', () => {
+  it.each([['forestry', 'wood'], ['farm', 'rations']] as const)(
+    'keeps %s producing with overlapping coverage and resumes its interrupted batch',
+    (building, resource) => {
+      const world = new World(map);
+      const first = place(world, 'terraformer', terraformer);
+      const second = place(world, 'terraformer', { x: 44, y: 46 });
+      step(world, BUILDINGS.terraformer.duration);
+      const producer = place(world, building, forestry);
+      step(world, BUILDINGS[building].duration + 29);
+
+      expect(world.execute({ type: 'demolish', id: first }).ok).toBe(true);
+      expect(world.productionOverview().gross[resource]).toBe(20);
+      expect(world.building(producer)?.production).toMatchObject({ status: 'running', batches: 0 });
+      expect(world.execute({ type: 'demolish', id: second }).ok).toBe(true);
+      expect(world.productionOverview().gross[resource]).toBe(0);
+      expect(world.building(producer)?.production).toMatchObject({ status: 'inactive', paused: false, batches: 0 });
+
+      place(world, 'terraformer', terraformer);
+      step(world, BUILDINGS.terraformer.duration - 1);
+      expect(world.building(producer)?.production).toMatchObject({ status: 'inactive', batches: 0 });
+      world.step();
+      expect(world.building(producer)?.production).toMatchObject({ status: 'running', batches: 1 });
+    },
+  );
+});
+
 describe('economy placement', () => {
   it('builds a Blacksmith with zero tools and debits exactly 15 wood and 10 iron', () => {
     const stock = { ...STARTING_STOCK, wood: 15, iron: 10, tools: 0 };
@@ -68,9 +95,8 @@ describe('economy placement', () => {
 
     rejects(forestry, 'requires-fertile-soil');
     rejects({ x: 39, y: 45 }, 'unclaimed');
-    const terraformerId = place(world, 'terraformer', terraformer);
+    place(world, 'terraformer', terraformer);
     step(world, 100);
-    world.execute({ type: 'demolish', id: terraformerId });
 
     rejects({ x: 44, y: 41 }, 'unbuildable');
     rejects({ x: 40, y: 46 }, 'requires-fertile-soil');

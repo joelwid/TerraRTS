@@ -88,6 +88,18 @@ describe('nests and defence', () => {
     expect(world.won).toBe(false);
   });
 
+  it('removes fertility immediately when aliens destroy the Terraformer', () => {
+    const world = new World(testMap(17), rich);
+    const terraformer = build(world, 'terraformer', 14, 11);
+    const soil = { x: 14, y: 12 };
+    ticks(world, 50);
+    expect(world.tileAt(soil)).toMatchObject({ claimed: true, fertile: true });
+    for (let elapsed = 0; elapsed < 600 && world.building(terraformer); elapsed++) world.step();
+    expect(world.building(terraformer)).toBeUndefined();
+    expect(world.tileAt(soil)).toMatchObject({ claimed: true, fertile: false, scanned: true });
+    expect(world.notifications().some(({ text }) => text === 'Terraformer destroyed.')).toBe(true);
+  });
+
   it('cancels destroyed footprints and disconnects population without clearing permanent knowledge', () => {
     const world = new World(testMap(22, 9), rich);
     const link = build(world, 'hub', 16, 9);
@@ -106,7 +118,7 @@ describe('nests and defence', () => {
     expect(world.building(armory)?.active).toBe(false);
     expect(world.population().current).toBe(0);
     expect(world.productionOverview().gross.weapons).toBe(0);
-    expect(world.tileAt({ x: 18, y: 15 })).toMatchObject({ claimed: false, fertile: true, scanned: true });
+    expect(world.tileAt({ x: 18, y: 15 })).toMatchObject({ claimed: false, fertile: false, scanned: true });
     expect(world.statistics().aliens.buildingsLost).toBeGreaterThanOrEqual(1);
     expect(world.notifications().some(({ text }) => text.includes('Territory lost'))).toBe(true);
   });

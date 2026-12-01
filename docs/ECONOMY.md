@@ -31,6 +31,8 @@ Build the Spaceport for the cost above. Rocket assembly costs 45 iron, 30 tools,
 
 ## Milestone 3 basic economy
 
+Forestry and Farm production pauses when any tile in the footprint loses fertility and resumes the same batch when coverage returns.
+
 The eight level-1 producers use the starting stock, costs, and rates above. Forestry and Farm require all nine tiles in their 3×3 footprint to be claimed, fertile, and free. Iron Mine, Water Tower, and Silicon Mine must cover the four squares of one matching deposit. The placement preview and command use the same validation. Unclaimed ground returns the territory requirement before checking geology.
 
 A raw producer completes one batch every six simulation seconds. A refiner completes one every twelve. Construction must finish before the first production interval starts. Batch inputs are checked together before any stocks change. A due batch retries each tick during a shortage, with at most one waiting batch per building. Manual pause and claim loss freeze progress. A paused processor releases its inputs for construction or other processors, and a disconnected building resumes when coverage returns.
@@ -48,7 +50,7 @@ The base economy requires 50 wood, 10 iron and 15 tools from the starting stock.
 3. Add a Water Tower at (50, 49). Place a Terraformer at (49, 51), then a Farm at (45, 50).
 4. As materials accumulate, place and complete northward Hubs at (46, 41), (46, 35), and (48, 29). Add a second Iron Mine at (51, 31), a Silicon Mine at (46, 28), a Factory at (49, 52), and an Armory at (52, 47).
 
-With this layout, the two Iron Mines supply 20 iron per minute, matching the combined refiner demand. Every other stock grows at steady state. The tests cover a Hub-first opening that waits for wood, and a zero-wood opening that builds Forestry directly for five tools and resumes Blacksmith production. Forestry still needs fully fertile land. Preparing it with a Terraformer costs 10 wood and 5 tools, so a zero-wood recovery still needs a previously prepared site and five available tools. The HUD shows the remaining starter costs. For expansion, manually pause processors when their inputs are needed for construction. Retaining a way to rebuild essential producers still matters if stocks are deliberately spent on nonrefundable buildings.
+With this layout, the two Iron Mines supply 20 iron per minute, matching the combined refiner demand. Every other stock grows at steady state. The tests cover a Hub-first opening that waits for wood, and a zero-wood opening that builds Forestry directly for five tools and resumes Blacksmith production. Forestry still needs fully fertile land. Preparing it with a Terraformer costs 10 wood and 5 tools, so a zero-wood recovery still needs an operational Terraformer covering the site and five available tools. The HUD shows the remaining starter costs. For expansion, manually pause processors when their inputs are needed for construction. Retaining a way to rebuild essential producers still matters if stocks are deliberately spent on nonrefundable buildings.
 
 ### Verification
 
