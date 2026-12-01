@@ -4,7 +4,7 @@
 - Priority: TBD
 - Target release: v0.2
 - Dependencies: —
-- PR: —
+- PR: [#16](https://github.com/joelwid/TerraRTS/pull/16)
 
 ## Player feedback / motivation
 
@@ -39,6 +39,7 @@ Completed, connected Terraformers continuously cover claimed, buildable tiles wi
 
 - Eight focused checks passed, covering completion, demolition, combat destruction, overlapping sources, claim loss and recovery, placement, and batch resumption.
 - `npm run build` passed with the existing Vite bundle-size warning.
+- Production Chromium smoke passed at 1× and 2×. Forestry produced after completion, paused after Terraformer demolition, and resumed after replacement. No page exceptions occurred.
 - `npm run benchmark` passed. All ten victory times and the defended-extraction checkpoint matched main. The economic rush finished at 8:25, compact vertical at 13:56.4, and territory recovery at 9:10. Existing scenarios and recorded baselines were kept.
 - `npm test` reported 90 passed and 12 failed. Untouched main (`e72f2f0`) reproduced the same 12 failures (87 passed), covering missing `SimulationClock` references and stale economy assertions.
 - `npm run typecheck` reported the same missing `SimulationClock` import in the existing economy test on both branches. The ticket remains In review pending green required checks.
