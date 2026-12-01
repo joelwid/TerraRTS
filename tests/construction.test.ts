@@ -51,7 +51,7 @@ describe('construction', () => {
     const world = new World(map);
     expect(world.preview('hub', expansion)).toEqual({ footprint: { ...expansion, width: 3, height: 3 } });
     const id = place(world, 'hub', expansion);
-    expect(world.building(id)).toMatchObject({ remainingTicks: 300, complete: false, active: false });
+    expect(world.building(id)).toMatchObject({ remainingTicks: 150, complete: false, active: false });
     expect(world.stock()).toMatchObject({ wood: 40, iron: 10, tools: 20 });
     expect(world.tileAt({ x: 54, y: 49 })).toMatchObject({ buildingId: id, walkable: false });
     expect(world.preview('scanner', { x: 54, y: 49 }).issue).toBe('occupied');
@@ -65,7 +65,7 @@ describe('construction', () => {
     const world = new World(map);
     const anchor = { x: 45, y: 45 };
     const id = place(world, 'scanner', anchor);
-    step(world, 49);
+    step(world, 24);
     expect(world.execute({ type: 'demolish', id })).toEqual({ ok: false, issue: 'wrong-stage' });
     expect(world.execute({ type: 'cancel', id })).toEqual({ ok: true, id });
     expect(world.preview('scanner', anchor).issue).toBeUndefined();
@@ -81,15 +81,15 @@ describe('construction', () => {
     const world = new World(map);
     const scanner = place(world, 'scanner', { x: 45, y: 45 });
     const terraformer = place(world, 'terraformer', { x: 45, y: 46 });
-    step(world, 49);
+    step(world, 24);
     expect(world.building(scanner)?.remainingTicks).toBe(1);
-    expect(world.building(terraformer)?.remainingTicks).toBe(51);
+    expect(world.building(terraformer)?.remainingTicks).toBe(26);
     world.step();
     expect(world.building(scanner)?.active).toBe(true);
     expect(world.building(terraformer)?.active).toBe(false);
     expect(world.execute({ type: 'cancel', id: scanner })).toEqual({ ok: false, issue: 'wrong-stage' });
     expect(world.execute({ type: 'demolish', id: scanner })).toEqual({ ok: true, id: scanner });
-    step(world, 50);
+    step(world, 25);
     expect(world.building(terraformer)?.active).toBe(true);
     expect(world.stock()).toMatchObject({ wood: 85, tools: 43 });
   });
@@ -101,7 +101,7 @@ describe('territory and permanent effects', () => {
     const overlap = { x: 51, y: 48 };
     const exclusive = { x: 58, y: 48 };
     const hub = place(world, 'hub', expansion);
-    step(world, 299);
+    step(world, 149);
     expect(world.tileAt(exclusive)).toMatchObject({ claimed: false, scanned: false });
     world.step();
     expect(world.tileAt(exclusive)).toMatchObject({ claimed: true, scanned: true });
@@ -141,7 +141,7 @@ describe('territory and permanent effects', () => {
     const deposit = { x: 46, y: 28 };
     const anchor = { x: 45, y: 45 };
     const scanner = place(world, 'scanner', anchor);
-    step(world, 49);
+    step(world, 24);
     expect(world.tileAt(deposit)).toMatchObject({ resource: undefined, claimed: false, scanned: false });
     world.step();
     expect(world.tileAt(deposit)).toMatchObject({ resource: 'silicon', claimed: false, scanned: true });
@@ -159,7 +159,7 @@ describe('territory and permanent effects', () => {
     const soil = { x: 58, y: 45 };
     const rock = { x: 55, y: 42 };
     const unclaimed = { x: 57, y: 41 };
-    step(world, 99);
+    step(world, 49);
     expect(world.tileAt(soil)?.fertile).toBe(false);
     world.step();
     expect(world.tileAt(soil)).toMatchObject({ fertile: true, claimed: true });
@@ -179,7 +179,7 @@ describe('territory and permanent effects', () => {
     step(world, 300);
     const scanner = place(world, 'scanner', { x: 58, y: 48 });
     world.execute({ type: 'demolish', id: first });
-    step(world, 50);
+    step(world, 25);
     expect(world.building(scanner)).toMatchObject({ active: false, complete: true });
     expect(world.tileAt(deposit)?.scanned).toBe(false);
     place(world, 'hub', expansion);

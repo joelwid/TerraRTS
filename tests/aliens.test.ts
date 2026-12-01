@@ -100,7 +100,7 @@ describe('nests and defence', () => {
     expect(world.tileAt({ x: 18, y: 15 })?.fertile).toBe(true);
     expect(world.building(home)?.complete).toBe(true);
     expect(world.population().current).toBe(10);
-    expect(world.productionOverview().gross.weapons).toBe(5);
+    expect(world.productionOverview().gross.weapons).toBe(10);
     ticks(world, 600);
     expect(world.building(link)).toBeUndefined();
     expect(world.building(armory)?.active).toBe(false);
@@ -153,7 +153,7 @@ describe('nests and defence', () => {
       expect(world.execute({ type: 'upgrade', id: tower, level: 2 }).ok).toBe(true);
       world.step();
       expect(combat.mock.lastCall?.[3]).toEqual([]);
-      ticks(world, 199);
+      ticks(world, 99);
       expect(world.building(tower)).toMatchObject({ level: 2, health: 360, maxHealth: 650 });
       world.step();
       expect(combat.mock.lastCall?.[3]).toMatchObject([{ range: 6, damage: 35 }]);
@@ -253,7 +253,7 @@ describe('nests and defence', () => {
 });
 
 describe('Frontier Basin routes', () => {
-  it.each([['horizontal', 16830], ['compact', 16940], ['mixed', 17720], ['optimized', 10770]] as const)(
+  it.each([['horizontal', 16230], ['compact', 16728], ['mixed', 17120], ['optimized', 10340]] as const)(
     '%s still launches without defences at tick %i', (plan, tick) => {
       const { world, actions } = playEconomicMatch(plan);
       expect(world.won).toBe(true);
@@ -277,7 +277,7 @@ describe('Frontier Basin routes', () => {
     const result = playEconomicMatch('contested');
     expect(result.world.statistics()).toMatchObject({ aliens: { nestsDestroyed: 0, buildingsLost: 0 }, military: { recruited: 0 } });
     expect(result.world.knownNests().find(({ site }) => site.id === 'east')?.health).toBe(300);
-    expect('extraction' in result && result.extraction?.production?.batches).toBe(30);
+    expect('extraction' in result && result.extraction?.production?.batches).toBe(60);
     expect(result.actions.some(({ command }) => command.type === 'repair')).toBe(true);
   });
 });
