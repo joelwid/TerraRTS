@@ -7,12 +7,12 @@ description: Implement an explicitly assigned TerraRTS feature or bug ticket (F-
 
 ## Invocation
 
-Accept `implement F-001` or `implement B-001` with this skill. For `integrate`, follow the separate integration workflow below instead. Require exactly one explicit ticket ID. If missing, ambiguous or unknown, ask the owner. Never select the next ticket automatically.
+Accept `implement F-001` or `implement B-001` with this skill. For `close F-001` or `close B-001`, follow the closure workflow below instead. For `integrate`, follow the separate integration workflow below instead. Require exactly one explicit ticket ID. If missing, ambiguous or unknown, ask the owner. Never select the next ticket automatically.
 
 ## 1. Preflight
 
 - Read root AGENTS.md, backlog/README.md, assigned ticket and all project design/architecture/testing docs.
-- Locate the unique Markdown file under backlog/features/ or backlog/bugs/ by ID. Use the individual ticket as the authoritative source of status, priority, dependencies and acceptance criteria.
+- Locate the unique Markdown file under backlog/features/, backlog/bugs/ or backlog/done/ by ID. Archived tickets are not eligible for implementation. Search all three directories when resolving dependencies; verify Done status and merged PR, not just folder membership. Use the individual ticket as the authoritative source of status, priority, dependencies and acceptance criteria.
 - Require Ready status and all listed dependencies Done and merged. Ascending feature IDs are a recommended sequence, not a gate for dependency-free features. An explicitly assigned Ready feature with no dependencies may be implemented immediately, even while lower-numbered tickets are unfinished or running in parallel; do not ask for additional confirmation solely because of its ID. For features with dependencies, retain the approved sequence unless the owner explicitly permits deviation, and always require dependencies Done and merged.
 - Check current branch, working tree, latest main and existing branches/PRs for overlapping work. Preserve unrelated user changes; stop if safe isolation is impossible.
 - If Proposed, blocked, already implemented, or materially ambiguous, report the blocker and ask for clarification. Do not silently choose mechanics or balance values. An explicit owner decision may resolve a question; record it before proceeding.
@@ -52,7 +52,15 @@ Accept `implement F-001` or `implement B-001` with this skill. For `integrate`, 
 - PR body: ticket link, summary, acceptance criteria, verification results, balance/design changes, known limitations and manual playtest instructions.
 - Record the PR link in the ticket on the same branch and push that update.
 - If GitHub access or PR creation is unavailable, report the exact limitation and provide the branch/commit and proposed PR text instead.
-- Do not merge, deploy, publish private source or start another ticket without explicit owner authorization. Do not mark Done until owner acceptance and merge; after merge, report if a separate ticket status update is still required.
+- Do not merge, deploy, publish private source or start another ticket without explicit owner authorization. Do not mark Done until owner acceptance and merge; after merge, use the closure workflow when authorized, or report that closure is pending.
+
+## Ticket closure: `close F-NNN` or `close B-NNN`
+
+- Close only an explicitly owner-accepted ticket whose implementation PR is confirmed merged into main. An explicit owner request to close a merged ticket counts as acceptance; do not infer acceptance from an unmerged PR.
+- Start a separate documentation branch from current main. Set the ticket status to Done, record acceptance if not already recorded, and move the file from backlog/features/ or backlog/bugs/ to backlog/done/ using the same filename. Preserve ID, PR link, verification history and all other content.
+- Ensure exactly one file exists for the ID across all three directories. Preserve relative links and fix necessary inbound references only; do not recreate indexes or touch unrelated tickets.
+- Submit a small closure PR targeting main; do not auto-merge. If already archived, report that no action is needed. If acceptance or merge cannot be confirmed, leave the ticket in its active directory and report the blocker.
+- During explicitly requested integration, archive accepted and merged tickets in the agreed batch using the same checks; no unrelated closure.
 
 ## 5. Final report
 
@@ -65,4 +73,4 @@ Run only on explicit owner request, preferably after a batch of related PRs has 
 - Start a separate integration branch from current main; check concurrent work and avoid overlapping active PRs.
 - Review merged tickets and their combined behavior. Reconcile affected design/release documentation, and refresh benchmark baselines with actual measured results and explanations. Never silently change balance targets or acceptance criteria.
 - Run typecheck, full tests, build, relevant combined playthroughs/benchmarks and browser checks where available. Investigate interactions; report newly discovered defects for owner triage rather than silently expanding scope.
-- Record commands, results, limitations and baseline changes in the integration PR. Submit for review without auto-merging or deploying. Do not mark unrelated tickets Done or change their scope; ticket closure requires owner acceptance and merge.
+- Record commands, results, limitations and baseline changes in the integration PR. Submit for review without auto-merging or deploying. Do not mark unrelated tickets Done or change their scope; apply the closure workflow only to accepted, merged tickets in the agreed batch.
